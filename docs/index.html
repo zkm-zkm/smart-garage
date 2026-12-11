@@ -1,0 +1,2534 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Smart Garage — Ақылды гаражды басқару жүйесі</title>
+<meta name="description" content="Smart Garage: ақылды гаражды басқару жүйесі — датчиктер, автоматтандыру ережелері, нөмір тану, ақылды зарядтау және ИИ көмекші.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230b8a80'/%3E%3Cpath d='M5 19V10l7-5 7 5v9M8 19v-6h8v6M8 16h8' stroke='white' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+/* =====================================================================
+ * style.css — Smart Garage интерфейсі.
+ * Дизайн: «ақылды үй» басқару панелі. Негізгі түс — көгілдір-жасыл (teal),
+ * күй түстері: жасыл — қалыпты, сары — ескерту, қызыл — апат.
+ * Жарық және қараңғы тақырып, телефонда төменгі навигация.
+ * ===================================================================== */
+:root {
+  --bg: #eef2f5; --surface: #ffffff; --surface-2: #f5f7f9; --surface-3: #e9eef2; --line: #d8dfe5; --line-2: #e7ecf0;
+  --ink: #0f1c26; --ink-2: #44535f; --ink-3: #6f7e8a;
+  --accent: #0b8a80; --accent-2: #0a6f67; --accent-ink: #ffffff; --accent-soft: #dcf2ef;
+  --ok: #16a34a; --ok-ink: #0f7a37; --ok-soft: #e1f5e7;
+  --warn: #f2a516; --warn-ink: #8a5a00; --warn-soft: #fdf1d6;
+  --crit: #dc3b3b; --crit-ink: #b42323; --crit-soft: #fbe4e4;
+  --info: #2f7bd8; --info-soft: #e3eefb;
+  --off: #8a97a2; --off-soft: #edf0f3;
+  --m1: #0b8a80; --m2: #e8743b; --m3: #2f7bd8; --m4: #e6a700; --m5: #c2569c; --m6: #6c5ce7; --m7: #7a8a96;
+  --grid: #e3e8ec;
+  --scene-sky: #dbe6ef; --scene-ground: #c9d3db; --scene-wall: #f7f9fb; --scene-wall-2: #e3e9ee; --scene-line: #9fb0bd; --scene-floor: #bcc7cf;
+  --font: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --radius: 12px; --nav-w: 236px;
+  --shadow: 0 1px 2px rgba(16, 32, 44, .05), 0 1px 1px rgba(16, 32, 44, .03);
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #0b1218; --surface: #121b23; --surface-2: #17222b; --surface-3: #1d2a34; --line: #26343f; --line-2: #1f2c36;
+  --ink: #e6edf2; --ink-2: #afbcc6; --ink-3: #82919c;
+  --accent: #2cc2b4; --accent-2: #5bd6ca; --accent-ink: #04231f; --accent-soft: #10302d;
+  --ok-ink: #4ad07a; --ok-soft: #12301d; --warn-ink: #f4bc45; --warn-soft: #362a0c; --crit-ink: #ff8079; --crit-soft: #3b1819;
+  --info-soft: #14283f; --off-soft: #1e2932;
+  --grid: #22303a;
+  --scene-sky: #142230; --scene-ground: #1b2833; --scene-wall: #1a2630; --scene-wall-2: #202e39; --scene-line: #3d5060; --scene-floor: #2a3944;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 var(--font); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p { margin: 0; }
+button, select, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+svg.i { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- Қаңқа ---------- */
+.app { display: grid; grid-template-columns: var(--nav-w) minmax(0, 1fr); min-height: 100%; }
+.nav { position: sticky; top: 0; align-self: start; height: 100vh; display: flex; flex-direction: column; gap: 16px; padding: 18px 14px; background: var(--surface); border-right: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 10px; padding: 2px 6px; color: var(--ink); text-decoration: none; }
+.brand .logo { width: 36px; height: 36px; border-radius: 10px; background: var(--accent); display: grid; place-items: center; color: var(--accent-ink); }
+.brand .logo svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.brand b { display: block; font-size: 16px; letter-spacing: -.01em; }
+.brand small { display: block; color: var(--ink-3); font-size: 12px; }
+.nav-items { display: grid; gap: 2px; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 9px; border: 0; background: none; color: var(--ink-2); font-weight: 500; text-align: left; text-decoration: none; }
+.nav-item:hover { background: var(--surface-2); color: var(--ink); }
+.nav-item[aria-current="page"] { background: var(--accent-soft); color: var(--accent); font-weight: 650; }
+.nav-item .cnt { margin-left: auto; min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--crit); color: #fff; font-size: 11px; font-weight: 700; text-align: center; }
+.nav-item .ai-dot { margin-left: auto; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 6px; background: var(--accent); color: var(--accent-ink); }
+.nav-foot { margin-top: auto; padding: 10px; border-radius: 10px; background: var(--surface-2); color: var(--ink-3); font-size: 12px; }
+.nav-foot b { color: var(--ink-2); }
+
+.main { min-width: 0; display: flex; flex-direction: column; padding: 0 22px 28px; }
+.top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 14px 0 12px; background: var(--bg); }
+.top-title h1 { font-size: 22px; font-weight: 750; letter-spacing: -.015em; }
+.top-title p { color: var(--ink-3); font-size: 13px; }
+.tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.clock { display: grid; text-align: right; line-height: 1.15; margin-right: 4px; }
+.clock small { color: var(--ink-3); font-size: 11px; }
+.clock b { font-size: 16px; font-family: var(--mono); font-weight: 600; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-weight: 550; white-space: nowrap; }
+.btn:hover { background: var(--surface-2); }
+.btn.icon { width: 36px; padding: 0; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { background: var(--accent-2); }
+.btn.danger { background: var(--crit); border-color: var(--crit); color: #fff; }
+.btn.sm { height: 30px; padding: 0 10px; font-size: 13px; border-radius: 8px; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+select.btn { padding-right: 8px; }
+.seg { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--surface-3); border: 1px solid var(--line-2); }
+.seg button { height: 30px; padding: 0 11px; border: 0; border-radius: 7px; background: none; color: var(--ink-2); font-weight: 550; font-size: 13px; white-space: nowrap; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+.seg.mode button[aria-pressed="true"][data-arg="manual"] { color: var(--warn-ink); }
+.seg.mode button[aria-pressed="true"][data-arg="away"] { color: var(--info); }
+.bell { position: relative; }
+.bell .badge { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--crit); color: #fff; font-size: 11px; font-weight: 700; display: grid; place-items: center; }
+
+.view { display: grid; gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); min-width: 0; }
+.card-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+.card-h h2 { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.card-h .muted { font-size: 12px; }
+.muted { color: var(--ink-3); }
+.grid { display: grid; gap: 16px; }
+.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.dash { grid-template-columns: minmax(0, 1fr) 340px; align-items: start; }
+.col { display: grid; gap: 16px; min-width: 0; }
+
+/* KPI */
+.kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; display: grid; gap: 2px; box-shadow: var(--shadow); position: relative; min-width: 0; }
+.kpi .k-l { display: flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: 12.5px; font-weight: 550; }
+.kpi .k-l svg { width: 16px; height: 16px; color: var(--ink-3); }
+.kpi .k-v { font-size: 26px; font-weight: 750; letter-spacing: -.02em; line-height: 1.15; }
+.kpi .k-v small { font-size: 13px; font-weight: 550; color: var(--ink-3); margin-left: 2px; }
+.kpi .k-s { color: var(--ink-3); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kpi[data-st="warn"] { border-color: var(--warn); background: linear-gradient(var(--warn-soft), var(--surface) 70%); }
+.kpi[data-st="crit"] { border-color: var(--crit); background: linear-gradient(var(--crit-soft), var(--surface) 70%); }
+.kpi[data-st="ok"] .k-v { color: var(--ink); }
+.meter { height: 6px; border-radius: 4px; background: var(--surface-3); overflow: hidden; margin-top: 6px; }
+.meter i { display: block; height: 100%; background: var(--accent); border-radius: 4px; transition: width .4s; }
+
+/* Чиптер */
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border-radius: 12px; font-size: 12px; font-weight: 650; background: var(--off-soft); color: var(--ink-2); white-space: nowrap; }
+.chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .85; }
+.chip.nodot::before { display: none; }
+.chip.ok { background: var(--ok-soft); color: var(--ok-ink); }
+.chip.warn { background: var(--warn-soft); color: var(--warn-ink); }
+.chip.crit { background: var(--crit-soft); color: var(--crit-ink); }
+.chip.info { background: var(--info-soft); color: var(--info); }
+.chip.acc { background: var(--accent-soft); color: var(--accent); }
+
+/* ---------- Гараж сызбасы ---------- */
+.scene-wrap { position: relative; }
+.scene { width: 100%; height: auto; display: block; border-radius: 10px; background: var(--scene-sky); }
+.scene text { font-family: var(--mono); font-size: 13px; fill: var(--ink-2); }
+.scene .lbl { font-family: var(--font); font-size: 15px; font-weight: 650; fill: var(--ink); }
+.scene .snow circle { fill: #fff; opacity: .85; }
+:root[data-theme="dark"] .scene .snow circle { opacity: .5; }
+.scene .flake { animation: fall linear infinite; }
+@keyframes fall { from { transform: translate(0, -20px); } to { transform: translate(-30px, 330px); } }
+.scene #gatePanel, .scene #carG, .scene #visG { transition: transform .26s linear; }
+.scene .blade { transform-origin: 0 0; animation: spin 0.6s linear infinite; animation-play-state: paused; }
+.scene .spin .blade { animation-play-state: running; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.scene .glow { transition: opacity .3s; }
+.scene .beacon { animation: blink .5s steps(2) infinite; }
+@keyframes blink { 50% { opacity: .15; } }
+.scene .scan { animation: scan 1s ease-out; }
+@keyframes scan { from { opacity: .9; } to { opacity: 0; } }
+.scene-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; color: var(--ink-3); font-size: 12px; }
+.scene-legend b { color: var(--ink-2); font-weight: 600; }
+.park { display: flex; align-items: center; gap: 10px; }
+.park .bar { flex: 1; height: 10px; border-radius: 6px; background: linear-gradient(90deg, var(--crit) 0 12%, var(--warn) 12% 30%, var(--ok) 30%); position: relative; opacity: .9; }
+.park .bar i { position: absolute; top: -4px; width: 4px; height: 18px; border-radius: 2px; background: var(--ink); transition: left .3s; }
+
+/* Жылдам басқару */
+.quick { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.qb { display: grid; gap: 3px; justify-items: start; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); text-align: left; min-width: 0; }
+.qb svg { width: 20px; height: 20px; color: var(--ink-3); }
+.qb b { font-size: 13px; }
+.qb small { color: var(--ink-3); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.qb[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+.qb[aria-pressed="true"] svg { color: var(--accent); }
+.qb.alert[aria-pressed="true"] { background: var(--crit-soft); border-color: var(--crit); }
+.qb.alert[aria-pressed="true"] svg { color: var(--crit); }
+
+/* Тізімдер */
+.list { display: grid; gap: 8px; }
+.alarm { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: start; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); }
+.alarm .dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; background: var(--info); }
+.alarm[data-sev="warn"] { background: var(--warn-soft); border-color: transparent; } .alarm[data-sev="warn"] .dot { background: var(--warn); }
+.alarm[data-sev="crit"] { background: var(--crit-soft); border-color: transparent; } .alarm[data-sev="crit"] .dot { background: var(--crit); box-shadow: 0 0 0 4px rgba(220, 59, 59, .2); }
+.alarm[data-acked="true"] { opacity: .75; }
+.alarm b { font-size: 13.5px; display: block; }
+.alarm p { font-size: 12.5px; color: var(--ink-2); }
+.alarm time { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); }
+.alarm .acts { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.empty { display: grid; justify-items: center; gap: 4px; padding: 18px 10px; color: var(--ink-3); text-align: center; }
+.empty b { color: var(--ink-2); }
+.insight { display: grid; grid-template-columns: 30px 1fr; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line-2); }
+.insight:first-child { border-top: 0; padding-top: 0; }
+.insight .ic { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+.insight .ic svg { width: 17px; height: 17px; }
+.insight[data-sev="warn"] .ic { background: var(--warn-soft); color: var(--warn-ink); }
+.insight[data-sev="crit"] .ic { background: var(--crit-soft); color: var(--crit-ink); }
+.insight b { font-size: 13px; display: block; }
+.insight p { font-size: 12.5px; color: var(--ink-2); }
+.scen { display: grid; gap: 8px; }
+.scen button { display: grid; gap: 1px; text-align: left; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); }
+.scen button:hover { border-color: var(--accent); background: var(--surface-2); }
+.scen button b { font-size: 13px; }
+.scen button small { font-size: 12px; color: var(--ink-3); }
+.scen button.reset { background: var(--surface-2); }
+.scen-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 1200px) { .scen-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Құрылғылар */
+.devs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.dev .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line-2); }
+.dev .row:first-of-type { border-top: 0; }
+.dev .row span { color: var(--ink-2); }
+.dev .big { font-size: 30px; font-weight: 750; letter-spacing: -.02em; }
+.dev .big small { font-size: 14px; color: var(--ink-3); font-weight: 550; }
+.dev .ctl { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+input[type="range"] { width: 100%; accent-color: var(--accent); }
+.switch { position: relative; width: 42px; height: 24px; border-radius: 12px; border: 0; background: var(--surface-3); flex: none; transition: background .2s; box-shadow: inset 0 0 0 1px var(--line); }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: left .2s; }
+.switch[aria-checked="true"] { background: var(--accent); box-shadow: none; }
+.switch[aria-checked="true"]::after { left: 21px; }
+.gauge { display: grid; place-items: center; position: relative; }
+.gauge svg { width: 132px; height: 80px; }
+.gauge b { position: absolute; bottom: 4px; font-size: 20px; font-weight: 750; }
+.field { display: grid; gap: 4px; }
+.field label { font-size: 12px; color: var(--ink-3); font-weight: 550; }
+.inp { height: 34px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); min-width: 0; }
+.inp.sm { height: 30px; width: 80px; }
+.sensors-t td .inp { width: 90px; }
+
+/* Кестелер */
+.tbl-wrap { overflow-x: auto; }
+table.tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+.tbl th { text-align: left; font-size: 12px; font-weight: 650; color: var(--ink-3); padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.tbl td { padding: 9px 10px; border-bottom: 1px solid var(--line-2); vertical-align: middle; }
+.tbl tr:last-child td { border-bottom: 0; }
+.tbl td.mono, .mono { font-family: var(--mono); font-size: 12.5px; }
+.tbl tr[data-active="true"] td { background: var(--warn-soft); }
+.tbl tr[data-active="true"][data-sev="crit"] td { background: var(--crit-soft); }
+
+/* Камера */
+.cam { position: relative; border-radius: 10px; overflow: hidden; background: #0d151c; aspect-ratio: 16 / 9; }
+.cam svg { width: 100%; height: 100%; display: block; }
+.cam .osd { position: absolute; left: 10px; top: 8px; color: #b8f5ec; font-family: var(--mono); font-size: 11.5px; text-shadow: 0 1px 2px #000; }
+.cam .rec { position: absolute; right: 10px; top: 8px; color: #ff6b6b; font-family: var(--mono); font-size: 11.5px; font-weight: 700; }
+.pipeline { display: grid; gap: 6px; margin-top: 12px; }
+.pipe { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: center; font-size: 13px; }
+.pipe i { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-style: normal; font-weight: 700; font-size: 11px; }
+.plate { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border: 2px solid var(--ink); border-radius: 6px; background: #fff; color: #111; font-family: var(--mono); font-weight: 700; font-size: 14px; letter-spacing: .04em; }
+.plate::before { content: "KZ"; font-size: 9px; background: #00a3e0; color: #fff; padding: 1px 3px; border-radius: 2px; }
+
+/* ИИ чат */
+.chat { display: flex; flex-direction: column; min-height: 0; }
+.msgs { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 4px 2px 10px; min-height: 280px; }
+.msg { max-width: 86%; padding: 9px 12px; border-radius: 14px; white-space: pre-wrap; font-size: 13.5px; line-height: 1.45; }
+.msg.ai { align-self: flex-start; background: var(--surface-2); border: 1px solid var(--line-2); border-bottom-left-radius: 4px; }
+.msg.me { align-self: flex-end; background: var(--accent); color: var(--accent-ink); border-bottom-right-radius: 4px; }
+.msg .meta { display: block; font-size: 10.5px; opacity: .7; margin-top: 4px; }
+.msg.ai .acts { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.msg.typing { color: var(--ink-3); font-style: italic; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 10px; }
+.chips button { height: 28px; padding: 0 10px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); font-size: 12.5px; color: var(--ink-2); white-space: nowrap; }
+.chips button:hover { border-color: var(--accent); color: var(--accent); }
+.composer { display: flex; gap: 8px; }
+.composer input { flex: 1; height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); }
+.composer .btn { height: 40px; }
+.mic[aria-pressed="true"] { background: var(--crit); color: #fff; border-color: var(--crit); }
+.ai-grid { grid-template-columns: minmax(0, 1fr) 360px; align-items: start; }
+.ai-engine { display: flex; align-items: center; gap: 8px; }
+.fab { position: fixed; right: 22px; bottom: 22px; z-index: 40; height: 52px; padding: 0 18px 0 14px; border-radius: 26px; border: 0; background: var(--accent); color: var(--accent-ink); display: flex; align-items: center; gap: 8px; font-weight: 700; box-shadow: 0 6px 18px rgba(11, 138, 128, .35); }
+.fab svg { width: 22px; height: 22px; }
+.drawer { position: fixed; right: 22px; bottom: 86px; z-index: 41; width: 380px; max-width: calc(100vw - 24px); height: 540px; max-height: calc(100vh - 110px); display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 16px 40px rgba(10, 25, 35, .25); padding: 14px; }
+.drawer[hidden] { display: none; }
+
+/* Тост */
+.toasts { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); z-index: 60; display: grid; gap: 8px; width: min(440px, calc(100vw - 24px)); }
+.toast { padding: 10px 14px; border-radius: 10px; background: var(--ink); color: var(--surface); font-size: 13px; box-shadow: 0 8px 20px rgba(0,0,0,.2); animation: tin .25s ease-out; }
+.toast.crit { background: var(--crit); color: #fff; }
+.toast.warn { background: var(--warn); color: #2a1b00; }
+@keyframes tin { from { transform: translateY(-8px); opacity: 0; } }
+
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--ink-2); margin-top: 8px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+canvas.ch { width: 100%; height: 190px; display: block; }
+canvas.ch.tall { height: 240px; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 13px; }
+.kv dt { color: var(--ink-3); }
+.kv dd { margin: 0; font-weight: 600; }
+.note { padding: 10px 12px; border-radius: 10px; background: var(--surface-2); color: var(--ink-2); font-size: 12.5px; }
+.note.acc { background: var(--accent-soft); color: var(--ink); }
+.socbar { height: 18px; border-radius: 9px; background: var(--surface-3); overflow: hidden; position: relative; }
+.socbar i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, var(--accent), var(--ok)); border-radius: 9px; transition: width .4s; }
+.socbar u { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); text-decoration: none; }
+
+/* ---------- Адаптивтілік ---------- */
+@media (max-width: 1380px) { .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 1200px) { .dash, .ai-grid { grid-template-columns: minmax(0, 1fr); } .devs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .quick { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 860px) {
+  .app { grid-template-columns: 1fr; }
+  .nav { position: fixed; z-index: 30; top: auto; bottom: 0; left: 0; right: 0; height: auto; flex-direction: row; padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px)); border-right: 0; border-top: 1px solid var(--line); }
+  .brand, .nav-foot { display: none; }
+  .nav-items { grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; overflow-x: auto; }
+  .nav-item { flex-direction: column; gap: 2px; padding: 6px 4px; font-size: 10.5px; justify-content: center; }
+  .nav-item .cnt, .nav-item .ai-dot { position: absolute; margin: 0; transform: translate(14px, -6px); }
+  .nav-item { position: relative; }
+  .nav-item .lbl-long { display: none; }
+  .main { padding: 0 12px 90px; }
+  .g2, .g3, .devs { grid-template-columns: minmax(0, 1fr); }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .quick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .top-title p { display: none; }
+  .fab { bottom: 84px; right: 14px; }
+  .drawer { bottom: 146px; right: 12px; height: 60vh; }
+  .scen-grid { grid-template-columns: 1fr; }
+}
+@media (min-width: 861px) { .nav-item .lbl-short { display: none; } }
+
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="nav" aria-label="Негізгі мәзір">
+    <a class="brand" href="#dash" data-nav="dash">
+      <span class="logo"><svg viewBox="0 0 24 24"><path d="M3 21V9l9-6 9 6v12"/><path d="M7 21v-8h10v8M7 16h10M7 19h10"/></svg></span>
+      <span><b>Smart Garage</b><small>Ақылды гараж</small></span>
+    </a>
+    <div class="nav-items" id="navItems"></div>
+    <div class="nav-foot" id="navFoot"></div>
+  </nav>
+  <main class="main">
+    <header class="top">
+      <div class="top-title"><h1 id="vTitle">Басты панель</h1><p id="vSub">Ақылды гаражды басқару жүйесі</p></div>
+      <div class="tools">
+        <div class="clock"><small>Жүйе уақыты</small><b id="clock" class="num">--:--:--</b></div>
+        <button class="btn icon" id="pauseBtn" data-act="pause" title="Үзіліс / жалғастыру" aria-label="Үзіліс"></button>
+        <select class="btn" id="speedSel" aria-label="Уақыт жылдамдығы" title="Уақытты жеделдету">
+          <option value="1">×1</option><option value="5">×5</option><option value="20">×20</option><option value="60">×60</option>
+        </select>
+        <div class="seg mode" id="modeSeg" role="group" aria-label="Режим">
+          <button data-cmd="mode" data-arg="auto">Авто</button>
+          <button data-cmd="mode" data-arg="manual">Қолмен</button>
+          <button data-cmd="mode" data-arg="eco">Үнемдеу</button>
+          <button data-cmd="mode" data-arg="away">Кетіп қалдым</button>
+        </div>
+        <button class="btn icon bell" data-nav="alarms" title="Ескертулер" aria-label="Ескертулер" id="bellBtn"></button>
+        <button class="btn icon" data-act="theme" title="Тақырып" aria-label="Тақырыпты ауыстыру" id="themeBtn"></button>
+      </div>
+    </header>
+    <div id="views"></div>
+  </main>
+</div>
+<button class="fab" id="fab" data-act="drawer" aria-label="ИИ көмекшіні ашу"></button>
+<section class="drawer" id="drawer" hidden aria-label="ИИ көмекші"></section>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<input type="file" id="importFile" accept="application/json" hidden>
+<script>
+/* =====================================================================
+ * core.js — Smart Garage жүйесінің ядросы.
+ * Мұнда: виртуалды датчиктердің физикалық моделі, құрылғылар, көлік
+ * қозғалысы, нөмір тану (ANPR), автоматтандыру ережелері, бірыңғай
+ * командалық қабат және қауіпсіздік валидаторы.
+ * Файл браузерде де (window.SG), Node.js-те де (тесттер) жұмыс істейді.
+ * ===================================================================== */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.SG = api;
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  /* ---------- Физикалық тұрақтылар (модель параметрлері) ---------- */
+  const CFG = {
+    gateSpeed: 8.5,      // %/с — қақпа ≈12 секундта толық ашылады
+    coGen: 2.2,          // ppm/с — іште қозғалтқыш жұмыс істегендегі CO көзі
+    coBase: 0.003,       // 1/с — табиғи желдету
+    coFan: 0.035,        // 1/с — желдеткіш 100 % кезінде
+    coGate: 0.025,       // 1/с — қақпа толық ашық кезде
+    heatLoss: 0.0004,    // 1/с — қабырға арқылы жылу шығыны
+    heatGate: 0.002,     // 1/с — ашық қақпа арқылы қосымша шығын
+    heaterGain: 0.01,    // °C/с — жылытқыш 2 кВт
+    engineHeat: 0.006,   // °C/с — жұмыс істеп тұрған қозғалтқыш
+    fireHeat: 0.12,      // °C/с — өрт ошағы
+    batteryKWh: 18,      // кВт·сағ — плагин-гибрид батареясы
+    chargerMax: 7.4,     // кВт — зарядтау станциясы (32 А, 1 фаза)
+    chargeEff: 0.92,
+    tariffDay: 25,       // ₸/кВт·сағ (мысал мәні)
+    tariffNight: 14,     // ₸/кВт·сағ, 23:00–07:00
+    kw: { base: 0.12, light: 0.06, fan: 0.22, heater: 2.0, gate: 0.45, siren: 0.02 },
+    carLen: 0.55,        // көлік ұзындығы (сызба бірлігі)
+    parkX: 0.97,         // тұрақтағы көлік алдының координатасы
+    camX: -0.6,          // камера нөмірді оқитын нүкте
+    waitX: -0.22,        // қақпа алдында күту нүктесі
+  };
+
+  const DEFAULT_RULES = [
+    // safety: true — барлық режимде, соның ішінде «Қолмен» режимде де жұмыс істейді
+    { id: 'co_vent', name: 'CO: желдетуді қосу', sensor: 'co', op: '>=', on: 35, off: 25, unit: 'ppm', sev: 'warn', safety: false, enabled: true,
+      action: 'Желдеткіш 100 %', desc: 'Улы газ жиналса, желдеткіш автоматты түрде қосылады' },
+    { id: 'co_crit', name: 'CO: қауіпті деңгей', sensor: 'co', op: '>=', on: 100, off: 50, unit: 'ppm', sev: 'crit', safety: true, enabled: true,
+      action: 'Қақпа 30 %, желдеткіш, сирена, хабарлама', desc: 'Адам өміріне қауіп: ауа кіргізу және дабыл' },
+    { id: 'smoke', name: 'Түтін / өрт', sensor: 'smoke', op: '>=', on: 8, off: 3, unit: '%', sev: 'crit', safety: true, enabled: true,
+      action: 'Зарядтау мен жылытуды өшіру, қақпаны ашу, сирена, 101', desc: 'Электромобиль мен жабдықты тоқтан ажыратып, эвакуация жолын ашады' },
+    { id: 'water', name: 'Су ағуы', sensor: 'water', op: '>=', on: 1, off: 0.3, unit: 'мм', sev: 'crit', safety: true, enabled: true,
+      action: 'Су клапанын жабу, хабарлама', desc: 'Құбыр жарылса, суды бірден тоқтатады' },
+    { id: 'frost', name: 'Аяздан қорғау', sensor: 'temp', op: '<=', on: 3, off: 6, unit: '°C', sev: 'warn', safety: true, enabled: true,
+      action: 'Жылытқышты мәжбүрлі қосу', desc: 'Құбыр мен аккумулятор қатып қалмауы үшін' },
+    { id: 'humid', name: 'Ылғалдылық', sensor: 'hum', op: '>=', on: 75, off: 62, unit: '%', sev: 'info', safety: false, enabled: true,
+      action: 'Желдеткіш 40 %', desc: 'Көліктен еріген қар конденсат пен коррозия тудырады' },
+    { id: 'power', name: 'Қуат шегі (жүктеме теңгерімі)', sensor: 'power', op: '>=', on: 9, off: 8.5, unit: 'кВт', sev: 'info', safety: true, enabled: true,
+      action: 'Зарядтау қуатын азайту', desc: 'Кіріс автоматы өшіп қалмауы үшін зарядтау қуаты бос қуатқа бейімделеді' },
+    { id: 'obstacle', name: 'Қақпа астында кедергі', sensor: 'obstacle', op: 'event', on: 1, off: 0, unit: '', sev: 'warn', safety: true, enabled: true,
+      action: 'Қақпаны кері ашу', desc: 'Фотодатчик: жабылып жатқан қақпа адамды не көлікті қыспайды' },
+    { id: 'intrusion', name: 'Күзет: бөгде қозғалыс', sensor: 'motion', op: 'event', on: 1, off: 0, unit: '', sev: 'crit', safety: false, enabled: true,
+      action: 'Сирена, жарық, камера суреті, хабарлама', desc: 'Күзет қосулы кезде кез келген қозғалыс — дабыл' },
+    { id: 'anpr', name: 'Нөмір бойынша кіру', sensor: 'plate', op: 'event', on: 1, off: 0, unit: '', sev: 'info', safety: false, enabled: true,
+      action: 'Қақпаны ашу, жарық, күзетті өшіру', desc: 'Ақ тізімдегі көлік танылса, қақпа өзі ашылады' },
+    { id: 'autoclose', name: 'Қақпаны автоматты жабу', sensor: 'gateOpen', op: '>=', on: 25, off: 0, unit: 'с', sev: 'info', safety: false, enabled: true,
+      action: 'Қақпаны жабу', desc: 'Қақпа арқылы ешкім өтпесе, берілген уақыттан кейін жабылады' },
+    { id: 'autolight', name: 'Қозғалыс бойынша жарық', sensor: 'motion', op: 'event', on: 60, off: 0, unit: 'с', sev: 'info', safety: false, enabled: true,
+      action: 'Жарықты қосу, N секундтан кейін өшіру', desc: 'Қозғалыс тоқтаған соң жарық өзі сөнеді' },
+  ];
+
+  const WHITELIST = [
+    { plate: '777 AAA 02', owner: 'Иесі (RAV4 гибрид, PHEV)', role: 'owner' },
+    { plate: '045 KZB 02', owner: 'Отбасы мүшесі', role: 'family' },
+  ];
+
+  const MODES = {
+    auto: { name: 'Авто', setpoint: 10, lightDelay: 1 },
+    manual: { name: 'Қолмен', setpoint: 10, lightDelay: 1 },
+    eco: { name: 'Үнемдеу', setpoint: 5, lightDelay: 0.5 },
+    away: { name: 'Кетіп қалдым', setpoint: 5, lightDelay: 0.5 },
+  };
+
+  const SEV_NAME = { info: 'Ақпарат', warn: 'Ескерту', crit: 'Апат' };
+
+  /* ---------- Көмекші функциялар ---------- */
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  function rng(seed) {
+    let s = (seed >>> 0) || 1;
+    return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
+  }
+  const pad = (n) => String(n).padStart(2, '0');
+  function hhmm(ms) { const d = new Date(ms); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  function hhmmss(ms) { const d = new Date(ms); return hhmm(ms) + ':' + pad(d.getSeconds()); }
+  function hourOf(ms) { const d = new Date(ms); return d.getHours() + d.getMinutes() / 60; }
+  function isNight(ms) { const h = hourOf(ms); return h >= 23 || h < 7; }
+  function tariff(ms) { return isNight(ms) ? CFG.tariffNight : CFG.tariffDay; }
+  function normPlate(p) {
+    return String(p || '').toUpperCase().replace(/[^0-9A-ZА-Я]/g, '')
+      .replace(/А/g, 'A').replace(/В/g, 'B').replace(/Е/g, 'E').replace(/К/g, 'K').replace(/М/g, 'M')
+      .replace(/Н/g, 'H').replace(/О/g, 'O').replace(/Р/g, 'P').replace(/С/g, 'C').replace(/Т/g, 'T').replace(/Х/g, 'X');
+  }
+  function fmtPlate(p) {
+    const n = normPlate(p); const m = n.match(/^(\d{3})([A-Z]{2,3})(\d{2})$/);
+    return m ? m[1] + ' ' + m[2] + ' ' + m[3] : String(p || '').toUpperCase();
+  }
+
+  /* ---------- Күйді құру ---------- */
+  function createState(opts = {}) {
+    const clock = opts.clock != null ? opts.clock : Date.now();
+    const r = rng(opts.seed || 7);
+    // Қақпа моторының тарихы: тозуды болжау үшін өткен циклдердегі ток мәндері
+    const gateLog = [];
+    for (let c = 1500; c <= 1840; c++) gateLog.push({ c, i: +(motorCurrent(c, 0) + (r() - 0.5) * 0.012).toFixed(3) });
+    const st = {
+      v: 1, clock, simT: 0, speed: 1, paused: false, mode: 'auto', armed: false, seed: opts.seed || 7,
+      out: { temp: -14, hum: 82 },
+      s: { temp: 9, hum: 54, co: 4, smoke: 0, water: 0, motion: false, dist: 400, obstacle: false, power: 0 },
+      gate: { pos: 0, target: 0, cycles: 1840, current: 0, lastCross: -1e9, openedAt: null, curSum: 0, curN: 0, wasOpen: false },
+      light: { on: false, user: false, lastMotion: -1e9 },
+      fan: { user: 0, speed: 0 },
+      heater: { user: false, on: false, setpoint: 10 },
+      valve: { open: true },
+      siren: { on: false, silenced: false },
+      charger: { mode: 'smart', power: 0, target: 80, departure: '08:00', limited: false, reason: 'Күту' },
+      car: { state: 'parked', x: CFG.parkX, plate: '777 AAA 02', engine: false, soc: 46, snow: 0, recognized: true, wait: 0, occupant: 0 },
+      visitor: null,
+      pending: null,
+      lastScan: null,
+      faults: { heater: false, fan: false, leak: false, fire: false, intruder: false, obstacle: false, gateWear: 0 },
+      energy: { kwh: 0, cost: 0, byHour: {}, day: new Date(clock).getDate(), byDevice: { base: 0, light: 0, fan: 0, heater: 0, gate: 0, charger: 0 } },
+      loads: { base: 0, light: 0, fan: 0, heater: 0, gate: 0, charger: 0 },
+      flags: {}, ruleSince: {},
+      alarms: [], events: [], hist: [], access: [],
+      gateLog,
+      rules: DEFAULT_RULES.map((x) => ({ ...x })),
+      whitelist: WHITELIST.map((x) => ({ ...x })),
+      guests: [],
+      pin: '1234',
+      seq: 1,
+      _histAcc: 0,
+    };
+    st.car.soc = 46;
+    logEvent(st, 'info', 'Жүйе іске қосылды', 'Режим: Авто. Көлік гаражда, зарядтау түнгі тарифті күтеді.');
+    return st;
+  }
+
+  function motorCurrent(cycles, wear) { return 1.1 + 0.6 * (cycles / 6000) + wear; }
+
+  /* ---------- Журнал және ескертулер ---------- */
+  function logEvent(st, sev, title, text, src) {
+    const e = { id: st.seq++, ts: st.clock, sev, title, text: text || '', src: src || 'system' };
+    st.events.unshift(e);
+    if (st.events.length > 400) st.events.length = 400;
+    return e;
+  }
+  function raiseAlarm(st, ruleId, sev, title, text) {
+    let a = st.alarms.find((x) => x.ruleId === ruleId && x.active);
+    if (a) return a;
+    a = { id: st.seq++, ruleId, sev, title, text, ts: st.clock, active: true, acked: false };
+    st.alarms.unshift(a);
+    if (st.alarms.length > 200) st.alarms.length = 200;
+    logEvent(st, sev, title, text, 'rule');
+    if (sev === 'crit') st.siren.silenced = false;
+    return a;
+  }
+  function clearAlarm(st, ruleId, text) {
+    const a = st.alarms.find((x) => x.ruleId === ruleId && x.active);
+    if (!a) return;
+    a.active = false; a.clearedAt = st.clock;
+    logEvent(st, 'info', a.title + ': қалыпқа келді', text || '', 'rule');
+  }
+  const activeAlarms = (st) => st.alarms.filter((a) => a.active);
+  const rule = (st, id) => st.rules.find((r) => r.id === id);
+  const ruleOn = (st, id) => {
+    const r = rule(st, id);
+    if (!r || !r.enabled) return false;
+    if (r.safety) return true;
+    return st.mode !== 'manual';
+  };
+
+  /* ---------- Бірыңғай командалық қабат + қауіпсіздік валидаторы ----------
+   * Барлық басқару (батырма, ИИ көмекші, ереже) осы функция арқылы өтеді. */
+  const COMMANDS = ['gate_open', 'gate_close', 'gate_stop', 'gate_set', 'light_on', 'light_off', 'fan_set', 'fan_on', 'fan_off',
+    'heater_on', 'heater_off', 'heater_set', 'charge_now', 'charge_smart', 'charge_off', 'charge_target', 'charge_departure',
+    'arm', 'disarm', 'mode', 'valve_open', 'valve_close', 'siren_silence', 'allow_visitor', 'deny_visitor',
+    'engine_off', 'guest_add', 'whitelist_add', 'whitelist_remove', 'ack_all', 'set_speed', 'pause', 'resume'];
+
+  function command(st, cmd, arg, src) {
+    src = src || 'user';
+    const who = { user: 'Пайдаланушы', ai: 'ИИ көмекші', auto: 'Автоматика', rule: 'Ереже' }[src] || src;
+    const ok = (msg, quiet) => { if (!quiet) logEvent(st, 'info', msg, who, src); return { ok: true, msg }; };
+    const no = (msg) => { logEvent(st, 'warn', 'Команда қабылданбады', msg + ' (' + who + ')', src); return { ok: false, msg }; };
+    const critActive = (id) => st.flags[id];
+    switch (cmd) {
+      case 'gate_open': return gateTo(st, 100, src) || ok('Қақпа ашылуда');
+      case 'gate_close':
+        if (critActive('co_crit')) return no('CO деңгейі қауіпті — қақпаны жабуға болмайды');
+        if (critActive('smoke')) return no('Өрт дабылы — эвакуация жолы ашық тұруы керек');
+        if (st.s.obstacle) return no('Қақпа астында кедергі бар — алдымен кедергіні алыңыз');
+        return gateTo(st, 0, src) || ok('Қақпа жабылуда');
+      case 'gate_stop': st.gate.target = st.gate.pos; return ok('Қақпа тоқтатылды');
+      case 'gate_set': {
+        const v = clamp(+arg || 0, 0, 100);
+        if (v < st.gate.pos && (critActive('co_crit') || critActive('smoke'))) return no('Қауіпсіздік: қақпаны жабуға тыйым салынған');
+        st.gate.target = v; return ok('Қақпа ' + Math.round(v) + ' %-ға орнатылды');
+      }
+      case 'light_on': st.light.user = true; return ok('Жарық қосылды');
+      case 'light_off': st.light.user = false; st.light.lastMotion = -1e9; return ok('Жарық өшірілді');
+      case 'fan_on': st.fan.user = 100; return ok('Желдеткіш қосылды');
+      case 'fan_off': st.fan.user = 0; return ok('Желдеткіш өшірілді (автоматика қажет болса қайта қосады)');
+      case 'fan_set': st.fan.user = clamp(+arg || 0, 0, 100); return ok('Желдеткіш: ' + st.fan.user + ' %');
+      case 'heater_on':
+        if (critActive('smoke')) return no('Өрт кезінде жылытқышты қосуға болмайды');
+        st.heater.user = true; return ok('Жылытқыш қосылды');
+      case 'heater_off': st.heater.user = false; return ok('Жылытқыш өшірілді' + (st.mode !== 'manual' ? ' (термостат режимі сақталады)' : ''));
+      case 'heater_set': {
+        const v = clamp(Math.round(+arg), 3, 25);
+        if (!isFinite(v)) return no('Температура мәні дұрыс емес');
+        st.heater.setpoint = v; return ok('Термостат: ' + v + ' °C');
+      }
+      case 'charge_now':
+        if (critActive('smoke')) return no('Өрт дабылы — зарядтау бұғатталған');
+        st.charger.mode = 'now'; return ok('Зарядтау дереу басталды');
+      case 'charge_smart': st.charger.mode = 'smart'; return ok('Ақылды зарядтау: түнгі тариф пен кету уақыты бойынша');
+      case 'charge_off': st.charger.mode = 'off'; return ok('Зарядтау тоқтатылды');
+      case 'charge_target': st.charger.target = clamp(Math.round(+arg || 80), 20, 100); return ok('Зарядтау мақсаты: ' + st.charger.target + ' %');
+      case 'charge_departure':
+        if (!/^\d{1,2}:\d{2}$/.test(String(arg))) return no('Уақыт пішімі СС:ММ болуы керек');
+        st.charger.departure = String(arg).padStart(5, '0'); return ok('Кету уақыты: ' + st.charger.departure);
+      case 'arm':
+        st.armed = true; st.flags.intrusion = false; return ok('Күзет қосылды');
+      case 'disarm':
+        if (src !== 'auto' && String(arg) !== String(st.pin)) return no('PIN-код қате — күзет өшірілмеді');
+        st.armed = false; st.siren.on = false; clearAlarm(st, 'intrusion', 'Күзет өшірілді'); st.flags.intrusion = false;
+        return ok('Күзет өшірілді');
+      case 'mode': {
+        if (!MODES[arg]) return no('Белгісіз режим');
+        st.mode = arg;
+        if (arg === 'away') { st.armed = true; st.light.user = false; st.heater.user = false; st.fan.user = 0; if (!critActive('co_crit') && !critActive('smoke') && !st.s.obstacle) st.gate.target = 0; }
+        st.heater.setpoint = MODES[arg].setpoint;
+        return ok('Режим: ' + MODES[arg].name);
+      }
+      case 'valve_open':
+        if (st.faults.leak) return no('Су ағуы жойылмаған — клапанды ашу қауіпті');
+        st.valve.open = true; return ok('Су клапаны ашылды');
+      case 'valve_close': st.valve.open = false; return ok('Су клапаны жабылды');
+      case 'siren_silence': st.siren.silenced = true; st.siren.on = false; return ok('Сирена өшірілді');
+      case 'ack_all': st.alarms.forEach((a) => { a.acked = true; }); st.siren.silenced = true; st.siren.on = false; return ok('Барлық ескерту қабылданды');
+      case 'allow_visitor': {
+        if (!st.pending) return no('Күтіп тұрған көлік жоқ');
+        st.access.unshift({ ts: st.clock, plate: st.pending.plate, who: 'Бөгде көлік', ok: true, by: who });
+        logEvent(st, 'info', 'Кіруге рұқсат берілді', fmtPlate(st.pending.plate) + ' · ' + who, src);
+        st.pending = null; clearAlarm(st, 'visitor', 'Шешім қабылданды');
+        if (st.visitor) { st.visitor.state = 'allowed'; st.visitor.wait = 0; }
+        gateTo(st, 100, 'auto');
+        return { ok: true, msg: 'Рұқсат берілді, қақпа ашылуда' };
+      }
+      case 'deny_visitor': {
+        if (!st.pending) return no('Күтіп тұрған көлік жоқ');
+        st.access.unshift({ ts: st.clock, plate: st.pending.plate, who: 'Бөгде көлік', ok: false, by: who });
+        logEvent(st, 'info', 'Кіруге рұқсат берілмеді', fmtPlate(st.pending.plate), src);
+        st.pending = null; clearAlarm(st, 'visitor', 'Шешім қабылданды');
+        if (st.visitor) st.visitor.state = 'leaving';
+        return { ok: true, msg: 'Рұқсат берілмеді' };
+      }
+      case 'engine_off': st.car.engine = false; return ok('Қозғалтқыш өшірілді (қашықтан)');
+      case 'guest_add': {
+        const plate = normPlate(arg && arg.plate);
+        const hours = clamp(+(arg && arg.hours) || 2, 0.5, 72);
+        if (!/^\d{3}[A-Z]{2,3}\d{2}$/.test(plate)) return no('Нөмір пішімі: 123 ABC 02');
+        st.guests.unshift({ plate, until: st.clock + hours * 3600e3, name: (arg && arg.name) || 'Қонақ' });
+        return ok('Қонақ рұқсаты: ' + fmtPlate(plate) + ', ' + hours + ' сағатқа');
+      }
+      case 'whitelist_add': {
+        const plate = normPlate(arg && arg.plate);
+        if (!/^\d{3}[A-Z]{2,3}\d{2}$/.test(plate)) return no('Нөмір пішімі: 123 ABC 02');
+        if (st.whitelist.some((w) => normPlate(w.plate) === plate)) return no('Бұл нөмір тізімде бар');
+        st.whitelist.push({ plate: fmtPlate(plate), owner: (arg && arg.owner) || 'Жаңа көлік', role: 'family' });
+        return ok('Ақ тізімге қосылды: ' + fmtPlate(plate));
+      }
+      case 'whitelist_remove': {
+        const plate = normPlate(arg);
+        const n = st.whitelist.length;
+        st.whitelist = st.whitelist.filter((w) => normPlate(w.plate) !== plate);
+        return n === st.whitelist.length ? no('Нөмір табылмады') : ok('Ақ тізімнен өшірілді: ' + fmtPlate(plate));
+      }
+      case 'set_speed': { const v = [1, 5, 20, 60].includes(+arg) ? +arg : 1; st.speed = v; return ok('Уақыт жылдамдығы ×' + v, true); }
+      case 'pause': st.paused = true; return ok('Үзіліс', true);
+      case 'resume': st.paused = false; return ok('Жалғасты', true);
+      default: return { ok: false, msg: 'Белгісіз команда: ' + cmd };
+    }
+  }
+  function gateTo(st, v, src) {
+    st.gate.target = v;
+    return null;
+  }
+
+  /* ---------- Нөмір тану (ANPR) ---------- */
+  function lookupPlate(st, plate) {
+    const n = normPlate(plate);
+    const w = st.whitelist.find((x) => normPlate(x.plate) === n);
+    if (w) return { kind: w.role, name: w.owner };
+    const g = st.guests.find((x) => normPlate(x.plate) === n && x.until > st.clock);
+    if (g) return { kind: 'guest', name: g.name };
+    return null;
+  }
+  function scanPlate(st, plate) {
+    const r = rng(Math.floor(st.simT * 13) + plate.length * 31 + st.seed);
+    const conf = 0.93 + r() * 0.06;
+    const match = lookupPlate(st, plate);
+    st.lastScan = {
+      ts: st.clock, plate: fmtPlate(plate), conf: +conf.toFixed(3), match,
+      steps: [
+        { name: 'Көлікті анықтау', ms: Math.round(18 + r() * 8) },
+        { name: 'Нөмір аймағын табу', ms: Math.round(9 + r() * 5) },
+        { name: 'Таңбаларды бөлу', ms: Math.round(4 + r() * 3) },
+        { name: 'OCR тану', ms: Math.round(12 + r() * 6) },
+        { name: 'Тізіммен салыстыру', ms: 1 },
+      ],
+    };
+    return st.lastScan;
+  }
+
+  /* ---------- Негізгі қадам: dt виртуалды секунд ---------- */
+  function step(st, dt) {
+    if (st.paused || dt <= 0) return;
+    let left = dt;
+    while (left > 1e-9) {
+      const h = Math.min(1, left);
+      substep(st, h);
+      left -= h;
+    }
+  }
+
+  function substep(st, dt) {
+    const prevDay = new Date(st.clock).getDate();
+    st.simT += dt; st.clock += dt * 1000;
+    if (new Date(st.clock).getDate() !== prevDay) {
+      st.energy.kwh = 0; st.energy.cost = 0; st.energy.byHour = {};
+      Object.keys(st.energy.byDevice).forEach((k) => { st.energy.byDevice[k] = 0; });
+    }
+    const s = st.s, f = st.faults, car = st.car;
+
+    moveCar(st, dt);
+    moveVisitor(st, dt);
+
+    /* --- Датчиктер --- */
+    const carInside = car.state !== 'away' && car.x > 0.05;
+    const crossing = (car.state !== 'away' && car.x > 0 && car.x - CFG.carLen < 0.03) ||
+      (st.visitor && st.visitor.x > -0.05);
+    s.obstacle = !!(f.obstacle || crossing);
+    if (crossing) st.gate.lastCross = st.simT;
+    s.dist = carInside ? clamp(Math.round((1.08 - car.x) * 300), 20, 400) : 400;
+    const carMoving = car.state === 'arriving' || car.state === 'leaving';
+    if (car.occupant > 0) car.occupant = Math.max(0, car.occupant - dt);
+    s.motion = !!(f.intruder || (carMoving && car.x > -0.1) || car.occupant > 0 || (st.gate.pos !== st.gate.target && st.gate.pos > 5));
+    if (s.motion) st.light.lastMotion = st.simT;
+
+    const gateFrac = st.gate.pos / 100;
+    const fanEff = f.fan ? 0 : st.fan.speed / 100;
+    // CO
+    const gen = (carInside && car.engine) ? CFG.coGen : 0;
+    s.co = Math.max(0, s.co + (gen - (CFG.coBase + fanEff * CFG.coFan + gateFrac * CFG.coGate) * (s.co - 1)) * dt);
+    // Температура
+    let dT = -(CFG.heatLoss + gateFrac * CFG.heatGate) * (s.temp - st.out.temp);
+    if (st.heater.on && !f.heater) dT += CFG.heaterGain;
+    if (carInside && car.engine) dT += CFG.engineHeat;
+    if (f.fire) dT += CFG.fireHeat;
+    s.temp += dT * dt;
+    // Ылғалдылық: еріген қар + желдету
+    if (carInside && car.snow > 0) car.snow = Math.max(0, car.snow - dt * 0.0004 * Math.max(0.5, s.temp));
+    const melt = carInside ? car.snow * (s.temp > 0 ? 1 : 0.25) : 0;
+    s.hum = clamp(s.hum + (melt * 0.15 - (0.0008 + fanEff * 0.012 + gateFrac * 0.006) * (s.hum - 42)) * dt, 15, 99);
+    // Түтін
+    if (f.fire) s.smoke = Math.min(100, s.smoke + 0.9 * dt);
+    else s.smoke = Math.max(0, s.smoke - (0.02 + fanEff * 0.25 + gateFrac * 0.2) * dt);
+    // Су
+    if (f.leak && st.valve.open) s.water = Math.min(40, s.water + 0.35 * dt);
+    else s.water = Math.max(0, s.water - 0.04 * dt);
+
+    /* --- Ережелер --- */
+    evaluateRules(st, dt);
+
+    /* --- Құрылғылар --- */
+    applyDevices(st, dt);
+
+    /* --- Энергия --- */
+    const L = st.loads;
+    const total = L.base + L.light + L.fan + L.heater + L.gate + L.charger;
+    s.power = total;
+    const kwh = total * dt / 3600;
+    st.energy.kwh += kwh; st.energy.cost += kwh * tariff(st.clock);
+    Object.keys(L).forEach((k) => { st.energy.byDevice[k] += L[k] * dt / 3600; });
+    const hk = new Date(st.clock).getHours();
+    st.energy.byHour[hk] = (st.energy.byHour[hk] || 0) + kwh;
+
+    /* --- Тарих (әр 5 виртуалды секунд сайын) --- */
+    st._histAcc += dt;
+    if (st._histAcc >= 5) {
+      st._histAcc = 0;
+      st.hist.push({ t: st.clock, temp: +s.temp.toFixed(2), out: st.out.temp, co: +s.co.toFixed(1), hum: +s.hum.toFixed(1), p: +total.toFixed(2), soc: +car.soc.toFixed(1), heat: st.heater.on ? 1 : 0, g: +(st.gate.pos / 100).toFixed(2), e: (car.engine && car.state !== 'away' && car.x > 0.05) ? 1 : 0 });
+      if (st.hist.length > 1440) st.hist.shift();
+    }
+  }
+
+  function moveCar(st, dt) {
+    const car = st.car, g = st.gate;
+    const v = 0.085;
+    if (car.state === 'arriving') {
+      if (!car.recognized && car.x >= CFG.camX) {
+        car.recognized = true;
+        const scan = scanPlate(st, car.plate);
+        if (scan.match && ruleOn(st, 'anpr')) {
+          st.access.unshift({ ts: st.clock, plate: scan.plate, who: scan.match.name, ok: true, by: 'ANPR' });
+          logEvent(st, 'info', 'Нөмір танылды: ' + scan.plate, scan.match.name + ' · сенімділік ' + Math.round(scan.conf * 100) + ' %', 'auto');
+          g.target = 100;
+          st.light.lastMotion = st.simT;
+          if (st.armed) command(st, 'disarm', null, 'auto');
+          if (st.mode === 'away') st.mode = 'auto', st.heater.setpoint = MODES.auto.setpoint;
+        } else if (scan.match) {
+          logEvent(st, 'info', 'Нөмір танылды: ' + scan.plate, 'Қолмен режим: қақпаны өзіңіз ашыңыз', 'auto');
+        } else {
+          st.pending = { plate: scan.plate, ts: st.clock };
+          raiseAlarm(st, 'visitor', 'warn', 'Бөгде көлік: ' + scan.plate, 'Ақ тізімде жоқ. Рұқсат беру керек пе?');
+        }
+      }
+      // қақпа алдында күту
+      const canEnter = g.pos >= 85;
+      const limit = canEnter ? CFG.parkX : CFG.waitX;
+      if (car.x < limit) {
+        const sp = v * clamp((limit - car.x) * 4 + 0.15, 0.15, 1);
+        car.x = Math.min(limit, car.x + sp * dt);
+      }
+      if (car.x >= CFG.parkX - 1e-6) {
+        car.state = 'parked'; car.x = CFG.parkX; car.wait = 0; car.occupant = 35;
+        logEvent(st, 'info', 'Көлік тұраққа қойылды', 'Арақашықтық ' + Math.round((1.08 - car.x) * 300) + ' см', 'auto');
+      }
+    } else if (car.state === 'parked') {
+      car.wait += dt;
+      if (car.wait > 5 && car.engine && !car.keepEngine) car.engine = false;
+    } else if (car.state === 'leaving') {
+      const canExit = g.pos >= 85;
+      if (canExit) car.x -= v * dt;
+      if (car.x < -1.35) { car.state = 'away'; car.engine = false; logEvent(st, 'info', 'Көлік гараждан шықты', car.plate, 'auto'); }
+    }
+  }
+
+  function moveVisitor(st, dt) {
+    const vz = st.visitor; if (!vz) return;
+    if (vz.state === 'arriving') {
+      if (!vz.scanned && vz.x >= CFG.camX) {
+        vz.scanned = true;
+        const scan = scanPlate(st, vz.plate);
+        if (scan.match && ruleOn(st, 'anpr')) {
+          st.access.unshift({ ts: st.clock, plate: scan.plate, who: scan.match.name, ok: true, by: 'ANPR' });
+          logEvent(st, 'info', 'Қонақ танылды: ' + scan.plate, scan.match.name, 'auto');
+          vz.state = 'allowed'; vz.wait = 0; st.gate.target = 100;
+        } else {
+          st.pending = { plate: scan.plate, ts: st.clock };
+          raiseAlarm(st, 'visitor', 'warn', 'Бөгде көлік: ' + scan.plate, 'Ақ тізімде жоқ. Рұқсат беру керек пе?');
+          vz.state = 'waiting';
+        }
+      }
+      if (vz.x < -0.35) vz.x = Math.min(-0.35, vz.x + 0.09 * dt);
+    } else if (vz.state === 'allowed') {
+      vz.wait += dt;
+      if (vz.wait > 18) vz.state = 'leaving';
+    } else if (vz.state === 'leaving') {
+      vz.x -= 0.1 * dt;
+      if (vz.x < -1.6) st.visitor = null;
+    }
+  }
+
+  function setFlag(st, id, on, sev, title, text, offText) {
+    if (on && !st.flags[id]) { st.flags[id] = true; st.ruleSince[id] = st.simT; if (sev) raiseAlarm(st, id, sev, title, text); return 'on'; }
+    if (!on && st.flags[id]) { st.flags[id] = false; clearAlarm(st, id, offText); return 'off'; }
+    return null;
+  }
+
+  function evaluateRules(st, dt) {
+    const s = st.s;
+    const thr = (r, val) => {
+      // Гистерезис: қосылу шегі және төменгі қалыпқа келу шегі
+      const active = !!st.flags[r.id];
+      if (r.op === '>=') return active ? val > r.off : val >= r.on;
+      return active ? val < r.off : val <= r.on;
+    };
+    for (const r of st.rules) {
+      const enabled = ruleOn(st, r.id);
+      if (r.op === 'event') continue;
+      if (r.id === 'autoclose') continue;
+      const val = r.sensor === 'power' ? s.power : s[r.sensor];
+      const want = enabled && thr(r, val);
+      const unitTxt = (v) => (Math.round(v * 10) / 10) + ' ' + r.unit;
+      const res = setFlag(st, r.id, want, r.sev === 'info' && r.id !== 'humid' ? null : r.sev, r.name,
+        r.name + ': ' + unitTxt(val) + ' (шек ' + r.on + ' ' + r.unit + ') → ' + r.action, unitTxt(val));
+      if (res === 'on') onRule(st, r);
+      if (res === 'on' && (r.sev === 'info' && r.id !== 'humid')) logEvent(st, 'info', r.name, r.action, 'rule');
+    }
+    // Кедергі — жабылып жатқан қақпаны кері ашу (блоктау)
+    const ob = rule(st, 'obstacle');
+    if (ob.enabled && s.obstacle && st.gate.target < st.gate.pos && st.gate.pos > 0.5) {
+      st.gate.target = 100;
+      raiseAlarm(st, 'obstacle', 'warn', 'Қақпа астында кедергі', 'Фотодатчик кедергіні анықтады — қақпа кері ашылды');
+      st.flags.obstacle = true;
+    }
+    if (st.flags.obstacle && !s.obstacle) { st.flags.obstacle = false; clearAlarm(st, 'obstacle', 'Кедергі жойылды'); }
+    // Күзет
+    if (st.armed && ruleOn(st, 'intrusion') && s.motion && !st.flags.intrusion) {
+      st.flags.intrusion = true;
+      raiseAlarm(st, 'intrusion', 'crit', 'Күзет: бөгде қозғалыс', 'Гаражда қозғалыс анықталды. Камера суреті сақталды, иесіне хабарлама жіберілді');
+      st.light.lastMotion = st.simT;
+    }
+    // Қақпаны автоматты жабу
+    const ac = rule(st, 'autoclose');
+    const g = st.gate;
+    if (g.pos >= 99.5 && g.target >= 99.5) {
+      if (g.openedAt == null) g.openedAt = st.simT;
+      const since = st.simT - Math.max(g.openedAt, g.lastCross);
+      const busy = st.car.state === 'arriving' || st.car.state === 'leaving' || (st.visitor && st.visitor.state !== 'leaving' && st.visitor.state !== 'allowed') || st.pending;
+      if (ruleOn(st, 'autoclose') && since >= ac.on && !busy && !st.flags.co_crit && !st.flags.smoke && !s.obstacle && !st.flags.co_vent) {
+        g.target = 0; g.openedAt = null;
+        logEvent(st, 'info', 'Қақпа автоматты жабылды', 'Ешкім өтпеді: ' + ac.on + ' с', 'rule');
+      }
+    } else if (g.pos < 99.5) g.openedAt = null;
+  }
+
+  function onRule(st, r) {
+    if (r.id === 'co_crit') {
+      if (st.gate.target < 30) st.gate.target = Math.max(30, st.gate.pos);
+      logEvent(st, 'crit', 'Иесіне SMS/Push жіберілді', 'CO қауіпті деңгейде. Қақпа 30 %-ға ашылды', 'rule');
+    }
+    if (r.id === 'smoke') {
+      st.gate.target = 100;
+      logEvent(st, 'crit', '101 қызметіне хабарлама дайындалды', 'Мекенжай мен камера суреті жіберілді', 'rule');
+    }
+    if (r.id === 'water') { st.valve.open = false; logEvent(st, 'warn', 'Су клапаны жабылды', 'Автоматты түрде', 'rule'); }
+  }
+
+  function applyDevices(st, dt) {
+    const s = st.s, f = st.faults, L = st.loads, m = st.mode;
+    const fl = st.flags;
+    /* Желдеткіш: пайдаланушы мәні мен ережелер талабының ең үлкені. Өрт кезінде — өшірулі (оттегі бермеу үшін). */
+    let fan = st.fan.user;
+    if (fl.co_vent) fan = Math.max(fan, 100);
+    if (fl.co_crit) fan = Math.max(fan, 100);
+    if (fl.humid) fan = Math.max(fan, 40);
+    if (fl.smoke) fan = 0;
+    st.fan.speed = fan;
+    L.fan = (f.fan ? 0 : fan / 100) * CFG.kw.fan;
+
+    /* Жылытқыш: термостат (гистерезис ±1 °C) немесе қолмен; аяздан қорғау барлық режимде. */
+    const h = st.heater;
+    let on;
+    if (m === 'manual') on = h.user;
+    else {
+      const sp = h.user ? Math.max(h.setpoint, 15) : h.setpoint;
+      on = h.on ? s.temp < sp + 1 : s.temp < sp - 1;
+    }
+    if (fl.frost) on = true;
+    if (fl.smoke) on = false;
+    h.on = on;
+    L.heater = on ? CFG.kw.heater : 0;
+
+    /* Жарық */
+    const delay = (rule(st, 'autolight').on || 60) * (MODES[m].lightDelay || 1);
+    const autoL = ruleOn(st, 'autolight') && st.simT - st.light.lastMotion < delay;
+    st.light.on = !!(st.light.user || autoL || fl.intrusion || fl.smoke || fl.co_crit);
+    L.light = st.light.on ? CFG.kw.light : 0;
+
+    /* Сирена */
+    const critNow = activeAlarms(st).some((a) => a.sev === 'crit');
+    st.siren.on = critNow && !st.siren.silenced;
+    if (!critNow) st.siren.silenced = false;
+
+    /* Қақпа */
+    const g = st.gate;
+    const dir = Math.sign(g.target - g.pos);
+    if (dir !== 0) {
+      const np = g.pos + dir * CFG.gateSpeed * dt;
+      g.pos = dir > 0 ? Math.min(np, g.target) : Math.max(np, g.target);
+      const r = rng(Math.floor(st.simT * 7) + 3);
+      g.current = motorCurrent(g.cycles, f.gateWear) + (r() - 0.5) * 0.05;
+      g.curSum += g.current; g.curN++;
+      L.gate = CFG.kw.gate;
+    } else { g.current = 0; L.gate = 0; }
+    if (g.pos >= 50) g.wasOpen = true;
+    // Толық цикл (ашылу → жабылу) аяқталса, мотор тогын тозуды болжау журналына жазамыз
+    if (g.pos <= 0.01 && g.wasOpen) {
+      g.wasOpen = false; g.cycles++;
+      if (g.curN > 0) { st.gateLog.push({ c: g.cycles, i: +(g.curSum / g.curN).toFixed(3) }); if (st.gateLog.length > 400) st.gateLog.shift(); }
+      g.curSum = 0; g.curN = 0;
+    }
+
+    L.base = CFG.kw.base + (st.siren.on ? CFG.kw.siren : 0);
+
+    /* Зарядтау + жүктеме теңгерімі */
+    const c = st.charger, car = st.car;
+    const connected = car.state === 'parked';
+    let want = 0, reason = '';
+    if (!connected) reason = 'Көлік жоқ';
+    else if (fl.smoke) reason = 'Өрт: бұғатталған';
+    else if (car.soc >= c.target - 0.05) reason = 'Мақсатқа жетті';
+    else if (c.mode === 'off') reason = 'Өшірулі';
+    else if (c.mode === 'now') { want = CFG.chargerMax; reason = 'Дереу зарядтау'; }
+    else {
+      const plan = chargePlan(st);
+      if (plan.chargeNow) { want = CFG.chargerMax; reason = plan.why; } else reason = plan.why;
+    }
+    const others = L.base + L.light + L.fan + L.heater + L.gate;
+    const pr = rule(st, 'power');
+    let p = want;
+    c.limited = false;
+    if (pr.enabled && want > 0) {
+      const avail = pr.on - 0.2 - others;
+      if (avail < want) { p = clamp(avail, 0, want); c.limited = true; reason = 'Жүктеме теңгерімі: ' + p.toFixed(1) + ' кВт'; }
+    }
+    if (p > 0 && p < 1.4) { p = 0; if (c.limited) reason = 'Бос қуат жетіспейді'; }
+    const was = c.power;
+    c.power = p; c.reason = reason;
+    if (was === 0 && p > 0) logEvent(st, 'info', 'Зарядтау басталды', reason + ' · ' + p.toFixed(1) + ' кВт', 'auto');
+    if (was > 0 && p === 0) logEvent(st, 'info', 'Зарядтау тоқтады', reason + ' · заряд ' + Math.round(car.soc) + ' %', 'auto');
+    if (c.limited && !st._limLogged) { st._limLogged = true; logEvent(st, 'info', 'Жүктеме теңгерімі', 'Жалпы қуат шекке жақын — зарядтау ' + p.toFixed(1) + ' кВт-қа азайтылды', 'rule'); }
+    if (!c.limited) st._limLogged = false;
+    L.charger = p;
+    if (p > 0) car.soc = Math.min(100, car.soc + p * CFG.chargeEff * dt / 3600 / CFG.batteryKWh * 100);
+  }
+
+  /* ---------- Ақылды зарядтау жоспары ---------- */
+  function minutesUntil(st, hhmmStr) {
+    const [hh, mm] = hhmmStr.split(':').map(Number);
+    const d = new Date(st.clock); const t = new Date(st.clock);
+    t.setHours(hh, mm, 0, 0);
+    if (t <= d) t.setDate(t.getDate() + 1);
+    return (t - d) / 60000;
+  }
+  function chargePlan(st) {
+    const c = st.charger, car = st.car;
+    const needKWh = Math.max(0, (c.target - car.soc) / 100 * CFG.batteryKWh) / CFG.chargeEff;
+    const needH = needKWh / CFG.chargerMax;
+    const toDep = minutesUntil(st, c.departure) / 60;
+    const night = isNight(st.clock);
+    const toNight = night ? 0 : minutesUntil(st, '23:00') / 60;
+    let chargeNow = false, why = '';
+    if (needKWh <= 0.01) why = 'Мақсатқа жетті';
+    else if (night) { chargeNow = true; why = 'Түнгі тариф'; }
+    else if (toDep - needH < 0.25) { chargeNow = true; why = 'Кету уақытына үлгеру'; }
+    else why = 'Түнгі тарифті күту (' + hhmm(st.clock + toNight * 3600e3) + ')';
+    const costNight = needKWh * CFG.tariffNight, costDay = needKWh * CFG.tariffDay;
+    const start = chargeNow ? st.clock : st.clock + toNight * 3600e3;
+    return { needKWh, needH, toDep, chargeNow, why, costNight, costDay, saving: costDay - costNight, start, finish: start + needH * 3600e3 };
+  }
+
+  /* ---------- Сценарийлер (қорғауда көрсету үшін) ---------- */
+  function clearFaults(st) {
+    Object.assign(st.faults, { heater: false, fan: false, leak: false, fire: false, intruder: false, obstacle: false, gateWear: 0 });
+    st.car.engine = false; st.car.keepEngine = false; st.s.co = Math.min(st.s.co, 6); st.s.smoke = 0; st.s.water = 0;
+    st.out.temp = -14; st.siren.on = false;
+    if (st.mode === 'manual') st.mode = 'auto';
+    st.valve.open = true;
+    st.alarms.forEach((a) => { if (a.active) { a.active = false; a.clearedAt = st.clock; } });
+    Object.keys(st.flags).forEach((k) => { st.flags[k] = false; });
+    st.pending = null;
+    st.armed = false;
+    if (st.s.temp < 6) st.s.temp = 8;
+    logEvent(st, 'info', 'Ақаулар тазаланды', 'Жүйе қалыпты күйге оралды');
+  }
+  function parkCarNow(st) {
+    Object.assign(st.car, { state: 'parked', x: CFG.parkX, recognized: true, wait: 10 });
+  }
+  const SCENARIOS = {
+    arrive: { name: 'Иесі үйге келді', desc: 'Камера нөмірді таниды → қақпа ашылады → тұрақ көмекшісі', run(st) {
+      if (st.car.state !== 'away') Object.assign(st.car, { state: 'away' });
+      Object.assign(st.car, { state: 'arriving', x: -1.35, recognized: false, engine: true, keepEngine: false, snow: 1, wait: 0, plate: '777 AAA 02' });
+      if (st.gate.target > 0 && !st.flags.co_crit) st.gate.target = 0;
+      st.gate.pos = Math.min(st.gate.pos, 0);
+      logEvent(st, 'info', 'Сценарий: иесі келді', '777 AAA 02 гаражға жақындап келеді');
+    } },
+    leave: { name: 'Иесі кетіп барады', desc: 'Қақпа ашылады → көлік шығады → қақпа өзі жабылады', run(st) {
+      if (st.car.state === 'away') parkCarNow(st);
+      st.car.state = 'leaving'; st.car.engine = true; st.car.occupant = 0; st.gate.target = 100;
+      logEvent(st, 'info', 'Сценарий: иесі кетті', 'Қақпа ашылуда');
+    } },
+    visitor: { name: 'Бөгде көлік', desc: 'Ақ тізімде жоқ нөмір → иесінен рұқсат сұралады', run(st) {
+      st.visitor = { x: -1.6, plate: '913 XYZ 05', state: 'arriving', scanned: false, wait: 0 };
+      logEvent(st, 'info', 'Сценарий: бөгде көлік', '913 XYZ 05 қақпаға жақындады');
+    } },
+    co_auto: { name: 'Қозғалтқыш іште (Авто)', desc: 'CO өседі → 35 ppm-де желдеткіш қосылады', run(st) {
+      if (st.car.state !== 'parked') parkCarNow(st);
+      st.mode = 'auto'; st.car.engine = true; st.car.keepEngine = true; st.fan.user = 0; st.gate.target = 0;
+      logEvent(st, 'warn', 'Сценарий: қозғалтқыш іште', 'Авто режим. Қақпа жабық, қозғалтқыш жұмыс істеп тұр');
+    } },
+    co_manual: { name: 'Қозғалтқыш іште (Қолмен)', desc: 'Желдету жоқ → 100 ppm-де қауіпсіздік блоктауы', run(st) {
+      if (st.car.state !== 'parked') parkCarNow(st);
+      st.mode = 'manual'; st.car.engine = true; st.car.keepEngine = true; st.fan.user = 0; st.gate.target = 0;
+      logEvent(st, 'warn', 'Сценарий: қозғалтқыш іште (қолмен)', 'Автоматты желдету жұмыс істемейді');
+    } },
+    fire: { name: 'Өрт / түтін', desc: 'Зарядтау ажыратылады, қақпа ашылады, 101', run(st) {
+      st.faults.fire = true; logEvent(st, 'crit', 'Сценарий: өрт', 'Зарядтау станциясы маңында түтін');
+    } },
+    leak: { name: 'Су құбыры жарылды', desc: 'Су датчигі → клапан жабылады', run(st) {
+      st.faults.leak = true; logEvent(st, 'warn', 'Сценарий: су ағуы', 'Құбыр жарылды');
+    } },
+    frost: { name: 'Аяз + жылытқыш ақауы', desc: 'Сыртта −28 °C → ИИ ақауды анықтайды', run(st) {
+      st.faults.heater = true; st.out.temp = -28; logEvent(st, 'warn', 'Сценарий: аяз', 'Сыртта −28 °C, жылытқыш ақаулы');
+    } },
+    obstacle: { name: 'Қақпа астында кедергі', desc: 'Жабылып жатқан қақпа кері ашылады', run(st) {
+      st.gate.pos = Math.max(st.gate.pos, 70); st.gate.target = 0; st.faults.obstacle = false;
+      st._obstacleAt = st.simT + 2;
+      logEvent(st, 'info', 'Сценарий: кедергі', 'Қақпа жабылып жатқанда астына велосипед қалды');
+    } },
+    intrusion: { name: 'Күзет: бөгде адам', desc: 'Күзет қосулы → қозғалыс → дабыл', run(st) {
+      st.armed = true; st.faults.intruder = true; logEvent(st, 'info', 'Сценарий: бөгде адам', 'Күзет қосылды, гаражда қозғалыс');
+    } },
+    peak: { name: 'Қуат шыңы', desc: 'Дереу зарядтау + жылыту → жүктеме теңгерімі', run(st) {
+      if (st.car.state !== 'parked') parkCarNow(st);
+      if (st.car.soc > 70) st.car.soc = 40;
+      st.charger.mode = 'now'; st.heater.user = true; st.fan.user = 100; st.light.user = true;
+      logEvent(st, 'info', 'Сценарий: қуат шыңы', 'Барлық жүктеме бір мезгілде');
+    } },
+    reset: { name: 'Ақауларды тазалау', desc: 'Барлық ақау жойылады', run(st) {
+      clearFaults(st); st.charger.mode = 'smart'; st.heater.user = false; st.fan.user = 0; st.light.user = false; st._obstacleAt = null;
+      if (st.visitor) st.visitor.state = 'leaving';
+    } },
+  };
+  function runScenario(st, id) {
+    const sc = SCENARIOS[id]; if (!sc) return false;
+    sc.run(st); return true;
+  }
+  // Кедергі сценарийін уақытпен басқару
+  function scenarioTick(st) {
+    if (st._obstacleAt != null && st.simT >= st._obstacleAt && !st.faults.obstacle) { st.faults.obstacle = true; st._obstacleOff = st.simT + 8; st._obstacleAt = null; }
+    if (st._obstacleOff != null && st.simT >= st._obstacleOff) { st.faults.obstacle = false; st._obstacleOff = null; }
+  }
+  const _step = step;
+  function stepAll(st, dt) { scenarioTick(st); _step(st, dt); }
+
+  /* ---------- Сақтау (localStorage) ---------- */
+  const KEEP = ['clock', 'mode', 'armed', 'speed', 'out', 'gate', 'heater', 'charger', 'energy', 'rules', 'whitelist', 'guests', 'access', 'alarms', 'events', 'hist', 'gateLog', 'pin', 'seq'];
+  function serialize(st) {
+    const o = {}; KEEP.forEach((k) => { o[k] = st[k]; });
+    o.car = { soc: st.car.soc }; o.s = { temp: st.s.temp, hum: st.s.hum };
+    return JSON.stringify(o);
+  }
+  function restore(st, json) {
+    let o; try { o = typeof json === 'string' ? JSON.parse(json) : json; } catch (e) { return false; }
+    if (!o || typeof o !== 'object') return false;
+    KEEP.forEach((k) => { if (o[k] !== undefined) st[k] = o[k]; });
+    // ереже тізімінде жаңа ереже пайда болса — қосамыз
+    DEFAULT_RULES.forEach((d) => { if (!st.rules.find((r) => r.id === d.id)) st.rules.push({ ...d }); });
+    if (o.car && o.car.soc != null) st.car.soc = o.car.soc;
+    if (o.s) { if (o.s.temp != null) st.s.temp = o.s.temp; if (o.s.hum != null) st.s.hum = o.s.hum; }
+    st.gate.target = st.gate.pos = 0;
+    st.alarms.forEach((a) => { a.active = false; });
+    st.flags = {};
+    return true;
+  }
+  function historyCSV(st) {
+    const rows = ['уақыт;ішкі_темп_C;сыртқы_темп_C;CO_ppm;ылғалдылық_%;қуат_кВт;заряд_%'];
+    st.hist.forEach((h) => rows.push([new Date(h.t).toISOString(), h.temp, h.out, h.co, h.hum, h.p, h.soc].join(';')));
+    return rows.join('\n');
+  }
+
+  return {
+    CFG, MODES, SEV_NAME, COMMANDS, SCENARIOS, DEFAULT_RULES,
+    createState, step: stepAll, command, runScenario, chargePlan, activeAlarms, ruleOn, lookupPlate, scanPlate,
+    serialize, restore, historyCSV, motorCurrent,
+    util: { clamp, rng, hhmm, hhmmss, isNight, tariff, normPlate, fmtPlate, minutesUntil },
+  };
+});
+
+</script>
+<script>
+/* =====================================================================
+ * ai.js — «Гараж-ИИ» көмекшісі.
+ *  1) Жергілікті ИИ (интернетсіз): қазақ/орыс тіліндегі сөйлемді талдау
+ *     (ниетті анықтау), команданы орындау, сұраққа жауап беру.
+ *  2) Талдау модульдері: мотор тозуын болжау (сызықтық регрессия),
+ *     аномалияны анықтау (z-баға), жылытқыш ақауын модель арқылы табу,
+ *     ақылды зарядтау кеңесі, энергия болжамы, күндізгі есеп.
+ *  3) Бұлттық режим (міндетті емес): Claude API — сол командалар арқылы.
+ * Барлық команда core.js ішіндегі бірыңғай қауіпсіздік валидаторынан өтеді.
+ * ===================================================================== */
+(function (root, factory) {
+  const api = factory(root.SG || (typeof require === 'function' ? require('./core.js') : null));
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.SGAI = api;
+})(typeof self !== 'undefined' ? self : this, function (SG) {
+  'use strict';
+  const U = SG.util;
+  const f1 = (v) => (Math.round(v * 10) / 10).toString().replace('.', ',');
+  const f2 = (v) => v.toFixed(2).replace('.', ',');
+  const f0 = (v) => Math.round(v).toLocaleString('ru-RU').replace(/ /g, ' ');
+
+  /* ---------- Статистика ---------- */
+  function linreg(xs, ys) {
+    const n = xs.length; if (n < 2) return { a: 0, b: ys[0] || 0, r2: 0 };
+    let sx = 0, sy = 0, sxx = 0, sxy = 0, syy = 0;
+    for (let i = 0; i < n; i++) { sx += xs[i]; sy += ys[i]; sxx += xs[i] * xs[i]; sxy += xs[i] * ys[i]; syy += ys[i] * ys[i]; }
+    const den = n * sxx - sx * sx;
+    const a = den ? (n * sxy - sx * sy) / den : 0;
+    const b = (sy - a * sx) / n;
+    const rden = Math.sqrt(den * (n * syy - sy * sy));
+    const r = rden ? (n * sxy - sx * sy) / rden : 0;
+    return { a, b, r2: r * r };
+  }
+  function zscore(arr) {
+    if (arr.length < 8) return 0;
+    const base = arr.slice(0, -1);
+    const m = base.reduce((s, v) => s + v, 0) / base.length;
+    const sd = Math.sqrt(base.reduce((s, v) => s + (v - m) ** 2, 0) / base.length) || 1e-6;
+    return (arr[arr.length - 1] - m) / sd;
+  }
+
+  /* ---------- Болжамды қызмет көрсету: қақпа моторы ---------- */
+  const CURRENT_LIMIT = 1.8; // А — осы токтан кейін мотор/серіппе қызмет көрсетуді қажет етеді
+  function predictGate(st) {
+    const log = st.gateLog.slice(-200);
+    const reg = linreg(log.map((p) => p.c), log.map((p) => p.i));
+    const now = st.gate.cycles;
+    const cur = reg.a * now + reg.b;
+    const left = reg.a > 1e-7 ? Math.max(0, (CURRENT_LIMIT - cur) / reg.a) : Infinity;
+    const perDay = 6;
+    return { slope: reg.a, intercept: reg.b, r2: reg.r2, current: cur, cyclesLeft: left, days: left / perDay, limit: CURRENT_LIMIT, n: log.length };
+  }
+
+  /* ---------- Жылытқыш ақауын модель арқылы анықтау ----------
+   * Жылытқыш қосулы болса, модель бойынша температура өсуі керек.
+   * Нақты өзгеріс күтілгеннен әлдеқайда төмен болса — ақау. */
+  function heaterDiagnosis(st) {
+    const h = st.hist.slice(-24); // соңғы ~2 минут (виртуалды)
+    if (h.length < 12) return null;
+    const on = h.filter((x) => x.heat).length / h.length;
+    if (on < 0.9) return null;
+    const dtSec = (h[h.length - 1].t - h[0].t) / 1000;
+    if (dtSec <= 0) return null;
+    const actual = (h[h.length - 1].temp - h[0].temp) / dtSec;
+    const C = SG.CFG;
+    // Модель: күтілетін dT/dt = жылытқыш − (қабырға + ашық қақпа) шығыны + қозғалтқыш жылуы
+    const expected = h.reduce((acc, x) => acc + C.heaterGain - (C.heatLoss + (x.g || 0) * C.heatGate) * (x.temp - x.out) + (x.e ? C.engineHeat : 0), 0) / h.length;
+    if (actual < expected - 0.006) return { actual, expected, conf: Math.min(0.99, 0.6 + (expected - actual) * 40) };
+    return null;
+  }
+
+  /* ---------- Түсініктер (insights) ---------- */
+  function insights(st) {
+    const out = [];
+    const s = st.s;
+    const diag = heaterDiagnosis(st);
+    if (diag) out.push({ sev: 'crit', icon: 'flame', title: 'Жылытқыш ақаулы болуы мүмкін',
+      text: 'Жылытқыш қосулы, бірақ температура ' + (diag.actual * 60 >= 0 ? 'өспей' : 'төмендеп') + ' тұр: ' + f1(diag.actual * 60) + ' °C/мин (модель бойынша күтілгені ' + (diag.expected >= 0 ? '+' : '') + f1(diag.expected * 60) + '). Ықтималдық ' + Math.round(diag.conf * 100) + ' %.' });
+    const cp = SG.chargePlan(st);
+    if (st.car.state === 'parked' && cp.needKWh > 0.2 && st.charger.mode !== 'off') {
+      out.push({ sev: 'info', icon: 'bolt', title: 'Ақылды зарядтау жоспары',
+        text: (cp.chargeNow ? 'Қазір зарядталуда' : U.hhmm(cp.start) + '-да басталады') + ', ' + U.hhmm(cp.finish) + '-ға дейін ' + st.charger.target + ' %. Түнгі тарифпен ~' + f0(cp.costNight) + ' ₸ (күндіз ' + f0(cp.costDay) + ' ₸).' });
+    }
+    const pg = predictGate(st);
+    if (isFinite(pg.days)) {
+      const sev = pg.days < 30 ? 'warn' : 'info';
+      out.push({ sev, icon: 'gear', title: 'Қақпа моторы: болжам',
+        text: 'Ток ' + f2(pg.current) + ' А, шегі ' + f1(pg.limit) + ' А. Регрессия бойынша қызмет көрсетуге ~' + f0(pg.cyclesLeft) + ' цикл (≈' + f0(pg.days) + ' күн) қалды.' });
+    }
+    const pw = zscore(st.hist.slice(-40).map((x) => x.p));
+    if (pw > 3) out.push({ sev: 'warn', icon: 'pulse', title: 'Қуат аномалиясы', text: 'Тұтыну әдеттегіден күрт өсті (z = ' + f1(pw) + '). Қай құрылғы қосылғанын тексеріңіз.' });
+    if (s.hum > 70) out.push({ sev: 'warn', icon: 'drop', title: 'Коррозия қаупі', text: 'Ылғалдылық ' + Math.round(s.hum) + ' %. Көліктен еріген қар буланып жатыр — желдету ұсынылады.' });
+    if (st.out.temp <= -20) out.push({ sev: 'info', icon: 'snow', title: 'Қатты аяз', text: 'Сыртта ' + f1(st.out.temp) + ' °C. Кетер алдында 30 мин бұрын жылытуды күшейтуді ұсынамын.' });
+    const hr = new Date(st.clock).getHours();
+    if (!st.armed && (hr >= 23 || hr < 6) && st.car.state !== 'arriving') out.push({ sev: 'info', icon: 'shield', title: 'Түн, күзет өшірулі', text: '«Күзетті қос» деп жазсаңыз, қосамын.' });
+    if (st.gate.pos > 50 && st.out.temp < -5) out.push({ sev: 'info', icon: 'gate', title: 'Жылу шығыны', text: 'Қақпа ашық: сыртта ' + f1(st.out.temp) + ' °C. Әр минутта ~' + f1(SG.CFG.heatGate * (s.temp - st.out.temp) * 60) + ' °C жоғалады.' });
+    const proj = energyForecast(st);
+    out.push({ sev: 'info', icon: 'chart', title: 'Энергия болжамы', text: 'Бүгін: ' + f1(st.energy.kwh) + ' кВт·сағ (' + f0(st.energy.cost) + ' ₸). Тәулік соңына болжам ~' + f1(proj.kwh) + ' кВт·сағ.' });
+    return out;
+  }
+  function energyForecast(st) {
+    const d = new Date(st.clock);
+    const hNow = d.getHours() + d.getMinutes() / 60;
+    const base = 0.12 + (st.heater.on ? 1 : 0.6) * 0.8; // орташа фондық тұтыну
+    const cp = SG.chargePlan(st);
+    const kwh = st.energy.kwh + base * (24 - hNow) + (st.car.state === 'parked' ? cp.needKWh : 0);
+    return { kwh };
+  }
+
+  function statusText(st) {
+    const s = st.s;
+    const g = st.gate.pos < 1 ? 'жабық' : st.gate.pos > 99 ? 'ашық' : Math.round(st.gate.pos) + ' % ашық';
+    const al = SG.activeAlarms(st);
+    const lines = [
+      'Гаражда ' + f1(s.temp) + ' °C (сыртта ' + f1(st.out.temp) + ' °C), ылғалдылық ' + Math.round(s.hum) + ' %, CO ' + Math.round(s.co) + ' ppm.',
+      'Қақпа ' + g + ', жарық ' + (st.light.on ? 'қосулы' : 'өшірулі') + ', жылытқыш ' + (st.heater.on ? 'қосулы' : 'өшірулі') + ', күзет ' + (st.armed ? 'қосулы' : 'өшірулі') + '.',
+      st.car.state === 'parked' ? 'Көлік гаражда, заряд ' + Math.round(st.car.soc) + ' % (' + st.charger.reason.toLowerCase() + ').' : st.car.state === 'away' ? 'Көлік гаражда жоқ.' : 'Көлік қозғалыста.',
+      'Қуат ' + f1(s.power) + ' кВт, бүгін ' + f1(st.energy.kwh) + ' кВт·сағ ≈ ' + f0(st.energy.cost) + ' ₸.',
+      al.length ? 'Белсенді ескерту: ' + al.map((a) => a.title).join('; ') + '.' : 'Белсенді ескерту жоқ.',
+    ];
+    const crit = insights(st).filter((x) => x.sev === 'crit');
+    if (crit.length) lines.push('⚠️ ИИ анықтады: ' + crit.map((x) => x.title + ' — ' + x.text).join(' '));
+    return lines.join('\n');
+  }
+
+  function dailyReport(st) {
+    const ev = st.events.filter((e) => e.ts > st.clock - 24 * 3600e3);
+    const crit = ev.filter((e) => e.sev === 'crit').length, warn = ev.filter((e) => e.sev === 'warn').length;
+    const bd = st.energy.byDevice;
+    const top = Object.entries(bd).sort((a, b) => b[1] - a[1])[0];
+    const names = { base: 'фондық жүктеме', light: 'жарық', fan: 'желдеткіш', heater: 'жылытқыш', gate: 'қақпа', charger: 'зарядтау' };
+    const pg = predictGate(st);
+    const hs = st.hist; const temps = hs.map((h) => h.temp);
+    return [
+      '📋 Күндізгі есеп (' + U.hhmm(st.clock) + ')',
+      '• Энергия: ' + f1(st.energy.kwh) + ' кВт·сағ, ' + f0(st.energy.cost) + ' ₸. Ең көп тұтынған: ' + (top ? names[top[0]] + ' (' + f1(top[1]) + ' кВт·сағ)' : '—') + '.',
+      '• Температура: ' + (temps.length ? f1(Math.min(...temps)) + '…' + f1(Math.max(...temps)) + ' °C' : '—') + ', CO ең жоғары: ' + (hs.length ? Math.round(Math.max(...hs.map((h) => h.co))) : 0) + ' ppm.',
+      '• Оқиғалар: ' + ev.length + ' (апат ' + crit + ', ескерту ' + warn + '). Кіру: ' + st.access.length + ' рет.',
+      '• Қақпа: ' + st.gate.cycles + ' цикл, мотор тогы ' + f2(pg.current) + ' А.',
+      '• Кеңес: ' + (st.charger.mode === 'now' ? 'зарядтауды «ақылды» режимге ауыстырсаңыз, түнгі тарифпен үнемдейсіз.' : crit ? 'апаттық оқиғалар болды — журналды тексеріңіз.' : 'жүйе қалыпты жұмыс істеді.'),
+    ].join('\n');
+  }
+
+  /* ---------- Табиғи тілді талдау (NLU) ---------- */
+  function norm(t) {
+    return ' ' + String(t || '').toLowerCase().replace(/ё/g, 'е').replace(/[.,!;:()«»"]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+  }
+  const has = (t, arr) => arr.some((w) => t.includes(w));
+  const W = {
+    gate: ['қақпа', 'какпа', 'ворот', 'gate', 'гараж есі', 'есікті'],
+    open: [' аш', 'ашып', 'ашшы', 'ашыңыз', 'ашу ', 'открой', 'открыть', 'open'],
+    close: [' жап', 'жауып', 'жабыңыз', 'жабу ', 'закрой', 'закрыть', 'close'],
+    stop: ['тоқтат', 'стоп', 'stop', 'останов'],
+    light: ['жарық', 'шам', 'свет', 'light'],
+    on: [' қос', 'қосып', 'қосшы', 'қосыңыз', 'қосу', 'включ', ' on ', 'жақ'],
+    off: ['өшір', 'сөндір', 'өшіріп', 'выключ', ' off ', 'отключ'],
+    fan: ['желдет', 'вентил', ' fan', 'сорғыш'],
+    heater: ['жылыт', 'жылу', 'обогрев', 'отоплен', 'heater', 'термостат', 'градус'],
+    charge: ['заряд', 'charge', 'батарея'],
+    security: ['күзет', 'сигнализ', 'охран', 'alarm'],
+    question: [' ма ', ' ме ', ' ба ', ' бе ', ' па ', ' пе ', '?', 'қандай', 'қалай', 'неше', 'қанша', 'қашан', 'ли ', 'какой', 'сколько', 'когда'],
+    status: ['жағдай', 'статус', 'состоян', 'бәрі', 'не болып', 'хабарла', 'обзор', 'status'],
+    co: [' co ', 'угар', 'улы газ', 'көміртегі', ' газ', 'со '],
+    temp: ['температур', 'неше градус', 'суық', 'жылы ма', 'холодно', 'тепло'],
+    hum: ['ылғал', 'влажн'],
+    energy: ['энерг', 'электр', 'шығын', 'теңге', 'тенге', '₸', 'төле', 'расход', 'стоим', 'тариф', 'қуат'],
+    report: ['есеп', 'отчет', 'report', 'қорытынды'],
+    advice: ['кеңес', 'ұсыныс', 'совет', 'үнемде', 'оптимизац'],
+    maint: ['жөндеу', 'техникалық', 'мотор', 'қызмет көрсет', 'тозу', 'ремонт', 'обслуж'],
+    mode: ['режим', 'mode'],
+    leaving: ['кеттім', 'кетіп бара', 'үйден шық', 'ухожу', 'уезжаю', 'кетемін'],
+    arriving: ['келе жатыр', 'келемін', 'келдім', 'жақында кел', 'еду домой', 'приеду'],
+    why: ['неге', 'почему', 'не болды', 'дабыл', 'ескерту', 'что случилось', 'себеп'],
+    guest: ['қонақ', 'гость', 'guest'],
+    help: ['көмек', 'не істей ала', 'help', 'помощ', 'мүмкіндік', 'қандай команда'],
+    hello: ['сәлем', 'салем', 'привет', 'hello', 'сәлеметсіз', 'здравств', 'қайырлы'],
+    thanks: ['рахмет', 'рақмет', 'спасибо', 'thanks', 'көп рахмет'],
+    valve: ['клапан', 'кран', ' су ', 'вода'],
+    siren: ['сирена', 'дыбыс', 'шу'],
+    engine: ['қозғалтқыш', 'двигател', 'мотор өшір', 'engine'],
+    plan: ['қашан толады', 'қашан бітеді', 'когда заряд', 'жоспар', 'план'],
+  };
+
+  // Бір сөйлемде бірнеше команда болуы мүмкін: «қақпаны жап және жарықты өшір»
+  function splitClauses(text) {
+    return String(text).split(/,|;| және | мен | и | then | сосын | содан кейін /i).map((x) => x.trim()).filter(Boolean);
+  }
+
+  function parse(text, ctx = {}) {
+    const t = norm(text);
+    const isQ = has(t, W.question);
+    const num = (t.match(/(-?\d+(?:[.,]\d+)?)/) || [])[1];
+    const n = num != null ? parseFloat(num.replace(',', '.')) : null;
+    const plateM = text.toUpperCase().replace(/\s+/g, ' ').match(/(\d{3})\s?([A-ZА-Я]{2,3})\s?(\d{2})/);
+    const pinM = t.match(/\b(\d{4})\b/);
+
+    if (ctx.awaitPin) {
+      if (pinM) return { intent: 'cmd', cmd: 'disarm', arg: pinM[1] };
+      if (has(t, ['бас тарт', 'отмена', 'жоқ', 'cancel'])) return { intent: 'cancel' };
+    }
+    if (has(t, W.hello) && t.length < 30) return { intent: 'hello' };
+    if (has(t, W.thanks) && t.length < 30) return { intent: 'thanks' };
+    if (has(t, W.help)) return { intent: 'help' };
+    if (has(t, W.leaving)) return { intent: 'scene_leave' };
+    if (has(t, W.arriving)) return { intent: 'scene_arrive' };
+    if (has(t, W.report)) return { intent: 'report' };
+    if (has(t, W.guest) && plateM) {
+      const hrs = (t.match(/(\d+(?:[.,]\d+)?)\s*(сағ|час|h|ч)/) || [])[1];
+      return { intent: 'cmd', cmd: 'guest_add', arg: { plate: plateM[1] + plateM[2] + plateM[3], hours: hrs ? parseFloat(hrs.replace(',', '.')) : 2 } };
+    }
+    if (has(t, W.guest)) return { intent: 'guest_help' };
+    if (has(t, W.mode)) {
+      if (has(t, ['авто', 'auto'])) return { intent: 'cmd', cmd: 'mode', arg: 'auto' };
+      if (has(t, ['қолмен', 'ручн', 'manual'])) return { intent: 'cmd', cmd: 'mode', arg: 'manual' };
+      if (has(t, ['үнем', 'эко', 'eco'])) return { intent: 'cmd', cmd: 'mode', arg: 'eco' };
+      if (has(t, ['кетіп', 'away', 'отъезд'])) return { intent: 'cmd', cmd: 'mode', arg: 'away' };
+      return { intent: 'mode_info' };
+    }
+    if (has(t, W.why) && !has(t, W.security)) return { intent: 'why' };
+    if (has(t, W.plan)) return { intent: 'charge_plan' };
+
+    const verbOn = has(t, W.on), verbOff = has(t, W.off);
+    if (has(t, W.gate)) {
+      if (isQ && !has(t, ['ашып бер', 'жауып таста'])) return { intent: 'q_gate' };
+      if (has(t, W.stop)) return { intent: 'cmd', cmd: 'gate_stop' };
+      if (has(t, W.close)) return { intent: 'cmd', cmd: 'gate_close' };
+      if (n != null && has(t, ['%', 'пайыз', 'процент'])) return { intent: 'cmd', cmd: 'gate_set', arg: n };
+      if (has(t, W.open)) return { intent: 'cmd', cmd: 'gate_open' };
+      return { intent: 'q_gate' };
+    }
+    if (has(t, W.security)) {
+      if (verbOff) return { intent: 'need_pin', pin: pinM ? pinM[1] : null };
+      if (verbOn) return { intent: 'cmd', cmd: 'arm' };
+      return { intent: 'q_security' };
+    }
+    if (has(t, W.charge)) {
+      if (isQ && !verbOn && !verbOff) return { intent: 'charge_plan' };
+      if (has(t, ['ақылды', 'түнгі', 'smart', 'умн', 'ночн'])) return { intent: 'cmd', cmd: 'charge_smart' };
+      if (n != null && has(t, ['%', 'пайыз', 'процент', 'дейін', 'до '])) return { intent: 'cmd', cmd: 'charge_target', arg: n };
+      if (verbOff || has(t, W.stop)) return { intent: 'cmd', cmd: 'charge_off' };
+      if (verbOn || has(t, ['баста', 'начн', 'дереу', 'қазір'])) return { intent: 'cmd', cmd: 'charge_now' };
+      return { intent: 'charge_plan' };
+    }
+    if (has(t, W.light)) {
+      if (verbOff) return { intent: 'cmd', cmd: 'light_off' };
+      if (verbOn) return { intent: 'cmd', cmd: 'light_on' };
+      return { intent: 'q_status' };
+    }
+    if (has(t, W.fan)) {
+      if (verbOff) return { intent: 'cmd', cmd: 'fan_off' };
+      if (n != null) return { intent: 'cmd', cmd: 'fan_set', arg: n };
+      if (verbOn) return { intent: 'cmd', cmd: 'fan_on' };
+      return { intent: 'q_air' };
+    }
+    if (has(t, W.engine) && verbOff) return { intent: 'cmd', cmd: 'engine_off' };
+    if (has(t, W.heater)) {
+      if (n != null && !isQ) return { intent: 'cmd', cmd: 'heater_set', arg: n };
+      if (verbOff) return { intent: 'cmd', cmd: 'heater_off' };
+      if (verbOn) return { intent: 'cmd', cmd: 'heater_on' };
+      return { intent: 'q_temp' };
+    }
+    if (has(t, W.valve)) {
+      if (has(t, W.close) || verbOff) return { intent: 'cmd', cmd: 'valve_close' };
+      if (has(t, W.open) || verbOn) return { intent: 'cmd', cmd: 'valve_open' };
+    }
+    if (has(t, W.siren) && (verbOff || has(t, W.stop))) return { intent: 'cmd', cmd: 'siren_silence' };
+    if (has(t, W.maint)) return { intent: 'maint' };
+    if (has(t, W.co)) return { intent: 'q_air' };
+    if (has(t, W.hum)) return { intent: 'q_air' };
+    if (has(t, W.temp)) return { intent: 'q_temp' };
+    if (has(t, W.energy)) return { intent: 'q_energy' };
+    if (has(t, W.advice)) return { intent: 'advice' };
+    if (has(t, W.status)) return { intent: 'q_status' };
+    return { intent: 'unknown' };
+  }
+
+  const HELP = [
+    'Мен гаражды басқарып, сұрақтарға жауап беремін. Мысалы:',
+    '• «Қақпаны аш» / «қақпаны жап» / «қақпаны 30 %-ға аш»',
+    '• «Жарықты қос», «желдеткішті 50 %», «жылытуды 15 градусқа қой»',
+    '• «Зарядтауды баста», «зарядтауды 90 %-ға дейін», «қашан толады?»',
+    '• «Күзетті қос», «күзетті өшір 1234»',
+    '• «Қонақ 512 KZA 02 3 сағатқа» — уақытша рұқсат',
+    '• «Жағдай қалай?», «неге дабыл?», «күндізгі есеп», «кеңес бер»',
+    '• «Мен кеттім» / «үйге келе жатырмын» — сценарийлер',
+  ].join('\n');
+
+  /* Негізгі функция: мәтін → жауап (+ орындалған әрекеттер) */
+  function reply(st, text, ctx = {}) {
+    const clauses = splitClauses(text);
+    const parts = []; const actions = []; let newCtx = {};
+    for (const cl of (clauses.length ? clauses : [text])) {
+      const p = parse(cl, ctx);
+      const r = handle(st, p, cl);
+      if (r.text) parts.push(r.text);
+      if (r.actions) actions.push(...r.actions);
+      if (r.ctx) newCtx = r.ctx;
+    }
+    return { text: parts.join('\n'), actions, ctx: newCtx };
+  }
+
+  function exec(st, cmd, arg) {
+    const r = SG.command(st, cmd, arg, 'ai');
+    return { text: (r.ok ? '✅ ' : '⛔ ') + r.msg + '.', actions: [{ cmd, arg, ok: r.ok }] };
+  }
+
+  function handle(st, p, raw) {
+    const s = st.s;
+    switch (p.intent) {
+      case 'hello': return { text: 'Сәлеметсіз бе! Мен — Гараж-ИИ. ' + (SG.activeAlarms(st).length ? 'Назар аударыңыз: белсенді ескерту бар. «Неге дабыл?» деп сұраңыз.' : 'Гаражда бәрі қалыпты. Не істейін?') };
+      case 'thanks': return { text: 'Әрқашан көмектесуге дайынмын!' };
+      case 'help': return { text: HELP };
+      case 'cmd': {
+        if (p.cmd === 'gate_open' && st.out.temp < -10 && st.car.state === 'parked' && !SG.activeAlarms(st).length) {
+          const r = exec(st, p.cmd, p.arg);
+          r.text += ' Сыртта ' + f1(st.out.temp) + ' °C — ' + st.rules.find((x) => x.id === 'autoclose').on + ' секундтан кейін қақпа өзі жабылады.';
+          return r;
+        }
+        return exec(st, p.cmd, p.arg);
+      }
+      case 'need_pin':
+        if (p.pin) return exec(st, 'disarm', p.pin);
+        return { text: '🔐 Күзетті өшіру үшін 4 таңбалы PIN-кодты жазыңыз (демо: 1234).', ctx: { awaitPin: true } };
+      case 'cancel': return { text: 'Жарайды, бас тарттым.' };
+      case 'scene_leave': {
+        const out = [];
+        if (st.car.state === 'parked') { SG.runScenario(st, 'leave'); out.push('🚗 Қақпаны аштым, жолыңыз болсын!'); }
+        SG.command(st, 'light_off', null, 'ai');
+        out.push('Көлік шыққан соң қақпа жабылады. Күзетті қосу үшін «кетіп қалдым режимі» деп жазыңыз.');
+        return { text: out.join(' '), actions: [{ cmd: 'scene_leave', ok: true }] };
+      }
+      case 'scene_arrive':
+        SG.command(st, 'heater_on', null, 'ai');
+        return { text: '🏠 Жақсы! Гаражды жылыта бастадым (15 °C). Камера нөміріңізді танығанда қақпа өзі ашылады.', actions: [{ cmd: 'heater_on', ok: true }] };
+      case 'report': return { text: dailyReport(st) };
+      case 'q_status': return { text: statusText(st) };
+      case 'q_gate': return { text: 'Қақпа ' + (st.gate.pos < 1 ? 'жабық' : st.gate.pos > 99 ? 'толық ашық' : Math.round(st.gate.pos) + ' % ашық') + (s.obstacle ? ', астында кедергі бар' : '') + '. Бүгінге дейін ' + st.gate.cycles + ' цикл.' };
+      case 'q_security': return { text: 'Күзет ' + (st.armed ? 'қосулы 🛡️' : 'өшірулі') + '. Режим: ' + SG.MODES[st.mode].name + '.' };
+      case 'q_temp': return { text: 'Гаражда ' + f1(s.temp) + ' °C, сыртта ' + f1(st.out.temp) + ' °C. Термостат ' + st.heater.setpoint + ' °C, жылытқыш ' + (st.heater.on ? 'қосулы' : 'өшірулі') + '.' + (s.temp < 5 ? ' ⚠️ Аяздан қорғау шегіне жақын.' : '') };
+      case 'q_air': {
+        const lvl = s.co < 35 ? 'қалыпты' : s.co < 100 ? 'жоғары' : 'ҚАУІПТІ';
+        return { text: 'CO: ' + Math.round(s.co) + ' ppm (' + lvl + '), ылғалдылық ' + Math.round(s.hum) + ' %, түтін ' + Math.round(s.smoke) + ' %. Желдеткіш ' + st.fan.speed + ' %.' + (st.car.engine && st.car.state === 'parked' ? ' ⚠️ Қозғалтқыш іште жұмыс істеп тұр — «қозғалтқышты өшір» деп жазыңыз.' : '') };
+      }
+      case 'q_energy': {
+        const bd = st.energy.byDevice;
+        return { text: 'Қазір ' + f1(s.power) + ' кВт. Бүгін ' + f1(st.energy.kwh) + ' кВт·сағ ≈ ' + f0(st.energy.cost) + ' ₸. Үлесі: жылыту ' + f1(bd.heater) + ', зарядтау ' + f1(bd.charger) + ', басқа ' + f1(bd.base + bd.light + bd.fan + bd.gate) + ' кВт·сағ. Тариф қазір ' + U.tariff(st.clock) + ' ₸/кВт·сағ.' };
+      }
+      case 'charge_plan': {
+        if (st.car.state !== 'parked') return { text: 'Көлік гаражда емес, зарядтау мүмкін емес.' };
+        const cp = SG.chargePlan(st);
+        if (cp.needKWh < 0.05) return { text: 'Батарея ' + Math.round(st.car.soc) + ' % — мақсатқа (' + st.charger.target + ' %) жетті.' };
+        return { text: '🔋 Заряд ' + Math.round(st.car.soc) + ' % → ' + st.charger.target + ' %. Қажет ' + f1(cp.needKWh) + ' кВт·сағ, ~' + f1(cp.needH * 60) + ' мин. ' + (cp.chargeNow ? 'Қазір зарядталуда' : 'Басталуы ' + U.hhmm(cp.start)) + ', аяқталуы ~' + U.hhmm(cp.finish) + '. Құны ~' + f0(cp.chargeNow && !U.isNight(st.clock) ? cp.costDay : cp.costNight) + ' ₸. Кету уақыты: ' + st.charger.departure + '.' };
+      }
+      case 'why': {
+        const al = SG.activeAlarms(st);
+        const crit = insights(st).filter((x) => x.sev === 'crit');
+        if (!al.length && crit.length) return { text: 'Ереже бойынша дабыл әлі жоқ, бірақ ИИ ерте белгі тапты:\n' + crit.map((x) => '• ' + x.title + ': ' + x.text).join('\n') + '\nҰсыныс: шебер шақырыңыз, әзірге қақпаны ашпаңыз.' };
+        if (!al.length) return { text: 'Қазір белсенді ескерту жоқ. Соңғы оқиға: ' + (st.events[0] ? st.events[0].title : '—') + '.' };
+        return { text: al.map((a) => '• ' + a.text + '.' + explainAlarm(st, a)).join('\n') };
+      }
+      case 'maint': {
+        const pg = predictGate(st);
+        return { text: '🔧 Қақпа моторы: ' + st.gate.cycles + ' цикл, орташа ток ' + f2(pg.current) + ' А (шегі ' + f1(pg.limit) + ' А). Соңғы ' + pg.n + ' цикл бойынша регрессия: әр 100 циклде +' + (pg.slope * 100).toFixed(3).replace('.', ',') + ' А. Қызмет көрсетуге ~' + f0(pg.cyclesLeft) + ' цикл (≈' + f0(pg.days) + ' күн) қалды. Сенімділік R² = ' + f2(pg.r2) + '.' };
+      }
+      case 'advice': {
+        const ins = insights(st).slice(0, 3);
+        return { text: '💡 ' + ins.map((x) => x.title + ': ' + x.text).join('\n💡 ') };
+      }
+      case 'mode_info': return { text: 'Режимдер: Авто (барлық ереже), Қолмен (тек қауіпсіздік ережелері), Үнемдеу (термостат 5 °C), Кетіп қалдым (күзет + үнемдеу). Қазір: ' + SG.MODES[st.mode].name + '.' };
+      case 'guest_help': return { text: 'Қонаққа рұқсат беру үшін нөмір мен уақытты жазыңыз: «қонақ 512 KZA 02 3 сағатқа».' };
+      default:
+        return { text: 'Түсінбедім 🤔 «Көмек» деп жазсаңыз, не істей алатынымды көрсетемін. Бұлттық ИИ қосылса (Баптаулар), еркін сұрақтарға да жауап беремін.' };
+    }
+  }
+
+  function explainAlarm(st, a) {
+    const s = st.s;
+    if (a.ruleId === 'co_vent' || a.ruleId === 'co_crit') return st.car.engine ? ' Себебі: қозғалтқыш жабық гаражда жұмыс істеп тұр.' : ' Желдету CO-ны азайтып жатыр.';
+    if (a.ruleId === 'frost') return heaterDiagnosis(st) ? ' Себебі: жылытқыш ақаулы (қосулы, бірақ жылытпайды). Шебер шақыру керек.' : ' Сыртта ' + f1(st.out.temp) + ' °C.';
+    if (a.ruleId === 'smoke') return ' Зарядтау мен жылыту ажыратылды, қақпа ашық.';
+    if (a.ruleId === 'water') return ' Клапан жабылды, су тоқтады.';
+    if (a.ruleId === 'intrusion') return ' Күзетті өшіру үшін PIN керек.';
+    if (a.ruleId === 'humid') return ' Ылғалдылық ' + Math.round(s.hum) + ' %.';
+    return '';
+  }
+
+  /* ---------- Бұлттық ИИ: Claude API (міндетті емес) ----------
+   * Кілт тек осы браузерде сақталады. Модель команданы `garage_command`
+   * құралы арқылы сұрайды, ал орындау — сол core.command() валидаторы арқылы. */
+  const CLOUD_TOOL = {
+    name: 'garage_command',
+    description: 'Smart Garage құрылғысына команда жіберу. Нәтижесінде команданың орындалғаны не қауіпсіздік себебімен қабылданбағаны қайтады.',
+    strict: true,
+    input_schema: {
+      type: 'object', additionalProperties: false,
+      properties: {
+        command: { type: 'string', enum: ['gate_open', 'gate_close', 'gate_stop', 'light_on', 'light_off', 'fan_on', 'fan_off', 'heater_on', 'heater_off', 'heater_set', 'charge_now', 'charge_smart', 'charge_off', 'charge_target', 'arm', 'disarm', 'mode_auto', 'mode_manual', 'mode_eco', 'mode_away', 'valve_open', 'valve_close', 'siren_silence', 'engine_off', 'allow_visitor', 'deny_visitor'] },
+        value: { type: 'string', description: 'Қажет болса: температура, пайыз немесе PIN-код. Болмаса бос жол.' },
+      },
+      required: ['command', 'value'],
+    },
+  };
+  function cloudSnapshot(st) {
+    const s = st.s;
+    return {
+      time: U.hhmm(st.clock), mode: st.mode, armed: st.armed,
+      inside_temp_c: +s.temp.toFixed(1), outside_temp_c: st.out.temp, co_ppm: Math.round(s.co), humidity: Math.round(s.hum), smoke_pct: Math.round(s.smoke), water_mm: +s.water.toFixed(1),
+      gate_pct: Math.round(st.gate.pos), obstacle: s.obstacle, light: st.light.on, fan_pct: st.fan.speed, heater_on: st.heater.on, setpoint_c: st.heater.setpoint,
+      car: st.car.state, engine: st.car.engine, soc_pct: Math.round(st.car.soc), charger: { mode: st.charger.mode, kw: +st.charger.power.toFixed(1), target: st.charger.target, departure: st.charger.departure, status: st.charger.reason },
+      power_kw: +s.power.toFixed(2), energy_today_kwh: +st.energy.kwh.toFixed(2), cost_today_kzt: Math.round(st.energy.cost),
+      alarms: SG.activeAlarms(st).map((a) => a.title + ': ' + a.text),
+      insights: insights(st).map((x) => x.title + ': ' + x.text),
+    };
+  }
+  const CLOUD_SYSTEM = 'Сен — Smart Garage жүйесінің «Гараж-ИИ» көмекшісісің. Пайдаланушыға қазақ тілінде қысқа (1–4 сөйлем), нақты жауап бер; ол орысша жазса, орысша жауап бер. ' +
+    'Гараж күйі әр хабарламада JSON түрінде беріледі — тек соған сүйен, сандарды ойдан шығарма. Құрылғыны басқару керек болса, garage_command құралын қолдан. ' +
+    'Күзетті өшіру үшін пайдаланушы PIN-кодты өзі жазуы керек: PIN-ді болжама. Команда қабылданбаса, себебін түсіндір. Қауіп болса (CO, түтін, су), алдымен қауіпсіздік туралы айт.';
+
+  async function cloudReply(st, history, text, opts) {
+    const key = opts.apiKey;
+    if (!key) throw new Error('API кілті жоқ');
+    const msgs = history.slice(-10).map((m) => ({ role: m.role, content: m.content }));
+    msgs.push({ role: 'user', content: 'Гараж күйі: ' + JSON.stringify(cloudSnapshot(st)) + '\n\nПайдаланушы: ' + text });
+    const actions = [];
+    for (let i = 0; i < 4; i++) {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-api-key': key,
+          'anthropic-version': '2026-10-21',
+          'anthropic-beta': 'server-side-fallback-2026-07-01',
+          'anthropic-dangerous-direct-browser-access': 'true',
+        },
+        body: JSON.stringify({
+          model: opts.model || 'claude-opus-5-5',
+          max_tokens: 4000,
+          output_config: { effort: 'low' },
+          fallbacks: 'default',
+          system: CLOUD_SYSTEM,
+          tools: [CLOUD_TOOL],
+          messages: msgs,
+        }),
+      });
+      if (!res.ok) {
+        let m = 'HTTP ' + res.status;
+        try { const j = await res.json(); if (j.error && j.error.message) m += ': ' + j.error.message; } catch (e) { /* бос */ }
+        throw new Error(m);
+      }
+      const data = await res.json();
+      if (data.stop_reason === 'refusal') return { text: 'Бұлттық модель бұл сұраққа жауап бермеді. Жергілікті ИИ-ге ауысамын.', actions, refused: true };
+      msgs.push({ role: 'assistant', content: data.content });
+      const uses = (data.content || []).filter((b) => b.type === 'tool_use');
+      if (data.stop_reason !== 'tool_use' || !uses.length) {
+        const out = (data.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('\n').trim();
+        return { text: out || '…', actions };
+      }
+      const results = uses.map((u) => {
+        let cmd = u.input && u.input.command, arg = u.input && u.input.value;
+        if (/^mode_/.test(cmd)) { arg = cmd.slice(5); cmd = 'mode'; }
+        if (cmd === 'charge_target' || cmd === 'heater_set') arg = parseFloat(String(arg).replace(',', '.'));
+        const r = SG.command(st, cmd, arg, 'ai');
+        actions.push({ cmd, arg, ok: r.ok });
+        return { type: 'tool_result', tool_use_id: u.id, content: (r.ok ? 'OK: ' : 'REJECTED: ') + r.msg, is_error: !r.ok };
+      });
+      msgs.push({ role: 'user', content: results });
+    }
+    return { text: 'Командалар орындалды.', actions };
+  }
+
+  return { parse, reply, insights, predictGate, heaterDiagnosis, dailyReport, statusText, linreg, zscore, energyForecast, cloudReply, cloudSnapshot, HELP };
+});
+
+</script>
+<script>
+/* =====================================================================
+ * charts.js — сыртқы кітапханасыз шағын графиктер (Canvas 2D).
+ * Интернетсіз де жұмыс істейді: сызықтық график, бағаналы, сақиналы.
+ * ===================================================================== */
+(function (root) {
+  'use strict';
+  const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  function prep(canvas) {
+    const dpr = window.devicePixelRatio || 1;
+    const w = canvas.clientWidth || 300, h = canvas.clientHeight || 160;
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    ctx.font = '11px ' + (css('--font') || 'sans-serif');
+    return { ctx, w, h };
+  }
+  function niceStep(range, n) {
+    const raw = range / n; const p = Math.pow(10, Math.floor(Math.log10(raw)));
+    const m = raw / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p;
+  }
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const tlabel = (t, sec) => { const d = new Date(t); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + (sec ? ':' + pad2(d.getSeconds()) : ''); };
+  const num = (v) => (Math.abs(v) >= 100 ? Math.round(v) : Math.abs(v) < 1 && v !== 0 ? Math.round(v * 100) / 100 : Math.round(v * 10) / 10).toString().replace('.', ',');
+
+  /* series: [{name, color, data:[{x,y}], fill?, step?}], opts: {min, max, lines:[{y,label,color}], unit, xTime} */
+  function line(canvas, series, opts = {}) {
+    const { ctx, w, h } = prep(canvas);
+    const L = 38, R = 10, T = 10, B = 22;
+    const pw = w - L - R, ph = h - T - B;
+    const all = series.flatMap((s) => s.data);
+    const grid = css('--grid'), axis = css('--ink-3');
+    if (all.length < 2) { ctx.fillStyle = axis; ctx.fillText('Деректер жиналуда…', L + 8, T + ph / 2); return; }
+    let xmin = Math.min(...all.map((p) => p.x)), xmax = Math.max(...all.map((p) => p.x));
+    if (xmax === xmin) xmax = xmin + 1;
+    let ymin = opts.min != null ? opts.min : Math.min(...all.map((p) => p.y), ...(opts.lines || []).map((l) => l.y));
+    let ymax = opts.max != null ? opts.max : Math.max(...all.map((p) => p.y), ...(opts.lines || []).map((l) => l.y));
+    if (ymax - ymin < 1e-6) { ymax += 1; ymin -= 1; }
+    const st = niceStep(ymax - ymin, 4);
+    if (opts.min == null) ymin = Math.floor(ymin / st) * st;
+    if (opts.max == null) ymax = Math.ceil(ymax / st) * st;
+    const X = (x) => L + (x - xmin) / (xmax - xmin) * pw;
+    const Y = (y) => T + ph - (y - ymin) / (ymax - ymin) * ph;
+    // тор
+    ctx.strokeStyle = grid; ctx.lineWidth = 1; ctx.fillStyle = axis; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    for (let v = ymin; v <= ymax + 1e-9; v += st) {
+      const y = Math.round(Y(v)) + 0.5; ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(L + pw, y); ctx.stroke();
+      ctx.fillText(num(v), L - 6, y);
+    }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    const nx = Math.max(2, Math.floor(pw / 90));
+    for (let i = 0; i <= nx; i++) {
+      const x = xmin + (xmax - xmin) * i / nx;
+      ctx.fillText(opts.xTime === false ? num(x) : tlabel(x, xmax - xmin < 1200e3), Math.min(Math.max(X(x), L + 16), L + pw - 16), T + ph + 6);
+    }
+    // шек сызықтары
+    (opts.lines || []).forEach((l) => {
+      if (l.y < ymin || l.y > ymax) return;
+      ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = l.color || css('--warn'); ctx.lineWidth = 1.2;
+      const y = Math.round(Y(l.y)) + 0.5; ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(L + pw, y); ctx.stroke(); ctx.restore();
+      if (l.label) { ctx.fillStyle = l.color || css('--warn'); ctx.textAlign = 'right'; const below = y - T < 14; ctx.textBaseline = below ? 'top' : 'bottom'; ctx.fillText(l.label, L + pw - 2, below ? y + 3 : y - 2); }
+    });
+    // сызықтар
+    series.forEach((s) => {
+      if (s.data.length < 2) return;
+      ctx.beginPath();
+      s.data.forEach((p, i) => { const x = X(p.x), y = Y(p.y); if (i === 0) ctx.moveTo(x, y); else if (s.step) { ctx.lineTo(x, Y(s.data[i - 1].y)); ctx.lineTo(x, y); } else ctx.lineTo(x, y); });
+      ctx.strokeStyle = s.color; ctx.lineWidth = s.width || 2; ctx.lineJoin = 'round'; ctx.setLineDash(s.dash || []); ctx.stroke(); ctx.setLineDash([]);
+      if (s.fill) {
+        ctx.lineTo(X(s.data[s.data.length - 1].x), T + ph); ctx.lineTo(X(s.data[0].x), T + ph); ctx.closePath();
+        ctx.globalAlpha = 0.12; ctx.fillStyle = s.color; ctx.fill(); ctx.globalAlpha = 1;
+      }
+    });
+    if (opts.points) {
+      opts.points.data.forEach((p) => { ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), 1.8, 0, 7); ctx.fillStyle = opts.points.color; ctx.fill(); });
+    }
+  }
+
+  function bars(canvas, labels, values, opts = {}) {
+    const { ctx, w, h } = prep(canvas);
+    const L = 34, R = 8, T = 10, B = 22; const pw = w - L - R, ph = h - T - B;
+    const max = Math.max(opts.min || 0.1, ...values);
+    const st = niceStep(max, 4); const ymax = Math.ceil(max / st) * st;
+    ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--ink-3'); ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    for (let v = 0; v <= ymax + 1e-9; v += st) { const y = Math.round(T + ph - v / ymax * ph) + 0.5; ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(L + pw, y); ctx.stroke(); ctx.fillText(num(v), L - 5, y); }
+    const bw = pw / labels.length;
+    labels.forEach((lb, i) => {
+      const v = values[i] || 0; const bh = v / ymax * ph;
+      ctx.fillStyle = (opts.colorFn && opts.colorFn(i)) || css('--accent');
+      const x = L + i * bw + bw * 0.15, ww = bw * 0.7;
+      if (bh > 0) { ctx.beginPath(); const r = Math.min(3, ww / 2, bh); ctx.moveTo(x, T + ph); ctx.lineTo(x, T + ph - bh + r); ctx.quadraticCurveTo(x, T + ph - bh, x + r, T + ph - bh); ctx.lineTo(x + ww - r, T + ph - bh); ctx.quadraticCurveTo(x + ww, T + ph - bh, x + ww, T + ph - bh + r); ctx.lineTo(x + ww, T + ph); ctx.fill(); }
+      if (i % (opts.every || 3) === 0) { ctx.fillStyle = css('--ink-3'); ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText(lb, x + ww / 2, T + ph + 6); }
+    });
+  }
+
+  function donut(canvas, parts, opts = {}) {
+    const { ctx, w, h } = prep(canvas);
+    const total = parts.reduce((s, p) => s + p.v, 0);
+    const cx = w / 2, cy = h / 2, r = Math.min(w, h) / 2 - 6, ir = r * 0.64;
+    let a = -Math.PI / 2;
+    if (total <= 0) { ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.arc(cx, cy, ir, 7, 0, true); ctx.fillStyle = css('--grid'); ctx.fill(); }
+    parts.forEach((p) => {
+      if (p.v <= 0) return;
+      const da = p.v / total * Math.PI * 2;
+      ctx.beginPath(); ctx.arc(cx, cy, r, a, a + da); ctx.arc(cx, cy, ir, a + da, a, true); ctx.closePath();
+      ctx.fillStyle = p.color; ctx.fill();
+      ctx.strokeStyle = css('--surface'); ctx.lineWidth = 2; ctx.stroke();
+      a += da;
+    });
+    ctx.fillStyle = css('--ink'); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '700 20px ' + css('--font'); ctx.fillText(opts.center || num(total), cx, cy - 6);
+    ctx.font = '11px ' + css('--font'); ctx.fillStyle = css('--ink-3'); ctx.fillText(opts.sub || '', cx, cy + 14);
+  }
+
+  root.Charts = { line, bars, donut };
+})(typeof self !== 'undefined' ? self : this);
+
+</script>
+<script>
+/* =====================================================================
+ * app.js — интерфейс: беттер, анимациялы гараж сызбасы, басқару,
+ * ИИ чат, графиктер және деректерді сақтау.
+ * Басты цикл: әр 250 мс сайын модель (core.js) жылдамдыққа сай есептеліп,
+ * экран жаңарады. Әр 10 секунд сайын күй localStorage-қа сақталады.
+ * ===================================================================== */
+(() => {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const U = SG.util;
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const f1 = (v) => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
+  const f0 = (v) => Math.round(v).toLocaleString('ru-RU').replace(/ /g, ' ');
+  const STORE = 'smartGarage.v1', SETTINGS = 'smartGarage.settings', CHAT = 'smartGarage.chat';
+
+  /* ---------- Белгішелер ---------- */
+  const P = {
+    grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+    sliders: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+    zap: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+    scan: '<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/>',
+    plug: '<path d="M9 2v6M15 2v6M6 8h12v3a6 6 0 0 1-12 0zM12 17v5"/>',
+    bell: '<path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
+    chart: '<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/>',
+    spark: '<path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8z"/><path d="M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8z"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+    gate: '<path d="M3 21V9l9-6 9 6v12"/><path d="M7 21v-8h10v8M7 16h10M7 19h10"/>',
+    bulb: '<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>',
+    fan: '<circle cx="12" cy="12" r="2"/><path d="M12 10c0-4 1-7 4-7s3 4 0 6M14 12c4 0 7 1 7 4s-4 3-6 0M12 14c0 4-1 7-4 7s-3-4 0-6M10 12c-4 0-7-1-7-4s4-3 6 0"/>',
+    flame: '<path d="M12 22c4 0 7-3 7-7 0-5-5-7-5-12-3 2-5 5-4 8-2-1-3-3-3-3-1 2-2 4-2 7 0 4 3 7 7 7z"/>',
+    shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+    drop: '<path d="M12 2.7S5 10 5 15a7 7 0 0 0 14 0c0-5-7-12.3-7-12.3z"/>',
+    snow: '<path d="M12 2v20M4.9 4.9l14.2 14.2M2 12h20M4.9 19.1 19.1 4.9"/>',
+    thermo: '<path d="M14 14.8V4a2 2 0 1 0-4 0v10.8a4 4 0 1 0 4 0z"/>',
+    cloud: '<path d="M17.5 19H8a5 5 0 1 1 1-9.9A6 6 0 0 1 20.5 11 4 4 0 0 1 17.5 19z"/>',
+    pulse: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+    moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    pause: '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>',
+    play: '<path d="M6 4l14 8-14 8z"/>',
+    send: '<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>',
+    mic: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/>',
+    x: '<path d="M18 6 6 18M6 6l12 12"/>',
+    car: '<path d="M5 17h14M3 17v-4l2-5h14l2 5v4"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>',
+    key: '<circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.3-9.3M17 6l3 3M14 9l2 2"/>',
+    download: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
+    upload: '<path d="M12 21V9M7 14l5-5 5 5M5 3h14"/>',
+    trash: '<path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    valve: '<path d="M4 12h16M12 12V6M8 6h8M6 9v6M18 9v6"/>',
+    siren: '<path d="M7 18v-6a5 5 0 0 1 10 0v6M4 21h16M12 2v2M4.2 5.2l1.4 1.4M19.8 5.2l-1.4 1.4"/>',
+    volume: '<path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',
+    db: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    battery: '<rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11v2M6 10v4M10 10v4"/>',
+  };
+  const ic = (n, cls) => '<svg class="i ' + (cls || '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (P[n] || '') + '</svg>';
+
+  /* ---------- Күй және баптаулар ---------- */
+  const params = new URLSearchParams(location.search);
+  const settings = Object.assign({ theme: null, engine: 'local', apiKey: '', model: 'claude-opus-5-5', tts: false }, readJSON(SETTINGS) || {});
+  function readJSON(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+  function saveSettings() { try { localStorage.setItem(SETTINGS, JSON.stringify(settings)); } catch (e) { /* толды */ } }
+
+  let clock0 = Date.now();
+  if (params.get('t')) { const [h, m] = params.get('t').split(':').map(Number); const d = new Date(); d.setHours(h, m || 0, 0, 0); clock0 = d.getTime(); }
+  const st = SG.createState({ clock: clock0 });
+  const fresh = params.has('fresh') || params.has('t');
+  if (!fresh) { let saved = null; try { saved = localStorage.getItem(STORE); } catch (e) { /* жад жабық */ } if (saved) { try { SG.restore(st, saved); } catch (e) { /* бүлінген күй — таза бастау */ } if (st.clock < Date.now() - 864e5 * 3) st.clock = Date.now(); } }
+  if (params.get('speed')) st.speed = +params.get('speed') || 1;
+  let chat = (!fresh && readJSON(CHAT)) || [];
+  let chatCtx = {};
+  if (!chat.length) chat.push({ role: 'ai', text: 'Сәлеметсіз бе! Мен — Гараж-ИИ 🤖\nГаражды басқарып, сұрақтарыңызға жауап беремін. Мысалы: «жағдай қалай?», «қақпаны аш», «зарядтау қашан толады?».', ts: st.clock });
+
+  function applyTheme() {
+    const t = params.get('theme') || settings.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.dataset.theme = t;
+    $('#themeBtn').innerHTML = ic(t === 'dark' ? 'sun' : 'moon');
+  }
+
+  /* ---------- Беттер ---------- */
+  const VIEWS = [
+    { id: 'dash', name: 'Басты панель', short: 'Панель', icon: 'grid', sub: 'Ақылды гаражды басқару жүйесі' },
+    { id: 'devices', name: 'Құрылғылар', short: 'Құрылғы', icon: 'sliders', sub: 'Қақпа, жарық, желдету, жылыту, зарядтау, датчиктер' },
+    { id: 'rules', name: 'Автоматтандыру', short: 'Ереже', icon: 'zap', sub: 'Ережелер, шектер, режимдер және қауіпсіздік блоктауы' },
+    { id: 'access', name: 'Кіру бақылауы', short: 'Кіру', icon: 'scan', sub: 'Камера, нөмір тану (ANPR), ақ тізім және қонақтар' },
+    { id: 'energy', name: 'Энергия', short: 'Энергия', icon: 'plug', sub: 'Тұтыну, тариф және ақылды зарядтау' },
+    { id: 'alarms', name: 'Ескертулер', short: 'Дабыл', icon: 'bell', sub: 'Белсенді ескертулер және оқиғалар журналы' },
+    { id: 'history', name: 'Тарих', short: 'Тарих', icon: 'chart', sub: 'Датчиктер мен тұтыну графиктері' },
+    { id: 'ai', name: 'ИИ көмекші', short: 'ИИ', icon: 'spark', sub: 'Гараж-ИИ: басқару, талдау, болжам' },
+    { id: 'settings', name: 'Деректер қоры', short: 'Баптау', icon: 'db', sub: 'Сақтау, экспорт, бұлттық ИИ, баптаулар' },
+  ];
+  let view = (location.hash || '').slice(1) || params.get('view') || 'dash';
+  if (!VIEWS.find((v) => v.id === view)) view = 'dash';
+
+  function buildNav() {
+    $('#navItems').innerHTML = VIEWS.map((v) => '<a class="nav-item" href="#' + v.id + '" data-nav="' + v.id + '">' + ic(v.icon) +
+      '<span class="lbl-long">' + v.name + '</span><span class="lbl-short">' + v.short + '</span>' +
+      (v.id === 'alarms' ? '<span class="cnt" id="navCnt" hidden>0</span>' : '') + (v.id === 'ai' ? '<span class="ai-dot">AI</span>' : '') + '</a>').join('');
+    $('#bellBtn').innerHTML = ic('bell') + '<span class="badge" id="bellCnt" hidden>0</span>';
+    $('#fab').innerHTML = ic('spark') + '<span>Гараж-ИИ</span>';
+  }
+
+  /* ---------- Гараж сызбасы (SVG) ---------- */
+  const X0 = 430, SC = 490; // қақпа жазықтығы және масштаб
+  const carX = (x) => X0 + x * SC;
+  function carSVG(id, body, plate) {
+    return '<g id="' + id + '">' +
+      '<path d="M8 286 L8 256 Q10 246 30 244 L70 242 L104 210 Q110 204 122 204 L196 204 Q206 204 214 212 L238 240 L258 244 Q270 248 270 262 L270 286 Z" fill="' + body + '" stroke="rgba(0,0,0,.25)"/>' +
+      '<path d="M112 212 L196 212 Q202 212 207 218 L226 240 L88 240 Z" fill="#b9d6ea" opacity=".9"/><path d="M150 212 L150 240" stroke="' + body + '" stroke-width="5"/>' +
+      '<path class="snowcap" d="M108 206 Q112 199 122 199 L196 199 Q206 199 212 208 Z" fill="#fff" opacity="0"/>' +
+      '<rect x="262" y="252" width="8" height="8" rx="2" fill="#ffe9a6" class="headl"/><rect x="8" y="254" width="6" height="8" rx="2" fill="#e14b4b"/>' +
+      '<g class="exhaust" opacity="0"><circle cx="-6" cy="280" r="5" fill="#9aa5ae"/><circle cx="-18" cy="274" r="7" fill="#9aa5ae" opacity=".7"/><circle cx="-34" cy="268" r="9" fill="#9aa5ae" opacity=".45"/></g>' +
+      '<circle cx="62" cy="284" r="17" fill="#1d252c"/><circle cx="62" cy="284" r="7" fill="#9aa5ae"/>' +
+      '<circle cx="216" cy="284" r="17" fill="#1d252c"/><circle cx="216" cy="284" r="7" fill="#9aa5ae"/>' +
+      '<circle class="port" cx="30" cy="252" r="3" fill="#2cc2b4" opacity="0"/>' +
+      '<text x="140" y="270" text-anchor="middle" style="font-size:10px;fill:rgba(255,255,255,.85)">' + plate + '</text>' +
+      '</g>';
+  }
+  function sceneSVG() {
+    let flakes = '';
+    const r = U.rng(11);
+    for (let i = 0; i < 46; i++) flakes += '<circle class="flake" cx="' + Math.round(r() * 460) + '" cy="' + Math.round(r() * 40) + '" r="' + (1 + r() * 1.8).toFixed(1) + '" style="animation-duration:' + (5 + r() * 6).toFixed(1) + 's;animation-delay:-' + (r() * 10).toFixed(1) + 's"/>';
+    return '<svg class="scene" id="scene" viewBox="0 0 960 350" role="img" aria-label="Гараж сызбасы: қақпа, көлік, датчиктер мен құрылғылар">' +
+      '<defs><clipPath id="room"><rect x="440" y="100" width="480" height="200"/></clipPath>' +
+      '<linearGradient id="lampG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0" stop-opacity=".75"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></linearGradient>' +
+      '<radialGradient id="heatG"><stop offset="0" stop-color="#ff7a45" stop-opacity=".55"/><stop offset="1" stop-color="#ff7a45" stop-opacity="0"/></radialGradient></defs>' +
+      '<g class="snow">' + flakes + '</g>' +
+      '<rect x="0" y="300" width="960" height="50" fill="var(--scene-ground)"/>' +
+      '<rect x="0" y="298" width="430" height="5" fill="#fff" opacity=".7"/>' +
+      '<text x="16" y="30" class="lbl" id="sOut">Сыртта −14 °C</text>' +
+      '<polygon points="405,86 680,38 955,86" fill="var(--scene-wall-2)" stroke="var(--scene-line)" stroke-width="1.5"/>' +
+      '<rect x="420" y="84" width="520" height="216" fill="var(--scene-wall)" stroke="var(--scene-line)" stroke-width="1.5"/>' +
+      '<rect x="440" y="100" width="480" height="200" fill="var(--scene-wall-2)"/>' +
+      '<rect x="440" y="296" width="480" height="6" fill="var(--scene-floor)"/>' +
+      // ішкі қабат
+      '<g clip-path="url(#room)">' +
+      '<polygon class="glow" id="lampGlow" points="690,106 610,298 790,298 710,106" fill="url(#lampG)" opacity="0"/>' +
+      '<ellipse class="glow" id="heatGlow" cx="898" cy="258" rx="60" ry="50" fill="url(#heatG)" opacity="0"/>' +
+      '<rect id="coHaze" x="440" y="100" width="480" height="200" fill="#8a949b" opacity="0"/>' +
+      '<rect id="smokeHaze" x="440" y="100" width="480" height="200" fill="#3a3f44" opacity="0"/>' +
+      '<ellipse id="puddle" cx="760" cy="300" rx="0" ry="4" fill="#4aa3df" opacity=".75"/>' +
+      '</g>' +
+      // қақпа рельсі және панель
+      '<line x1="440" y1="104" x2="650" y2="104" stroke="var(--scene-line)" stroke-width="2"/>' +
+      '<rect id="gateTop" x="440" y="100" width="0" height="8" fill="#7d8f9c"/>' +
+      '<g id="gateV"><rect id="gatePanelR" x="424" y="110" width="12" height="190" fill="#8ea1ae" stroke="#5f717d"/></g>' +
+      '<text x="392" y="80" class="lbl" id="sGate" text-anchor="end">0 %</text>' +
+      // камера
+      '<g id="cam"><rect x="398" y="92" width="22" height="12" rx="3" fill="#33424d"/><circle cx="401" cy="98" r="3" fill="#7fd6ff"/>' +
+      '<polygon id="camCone" points="398,98 150,190 150,300 398,108" fill="#2cc2b4" opacity="0"/></g>' +
+      '<g id="beacon" opacity="0"><circle cx="452" cy="74" r="7" fill="#ff3b3b" class="beacon"/></g>' +
+      // шам
+      '<rect x="680" y="100" width="40" height="7" rx="2" fill="#5f717d"/>' +
+      // желдеткіш
+      '<g transform="translate(884 148)" id="fanG"><circle r="25" fill="var(--scene-wall)" stroke="var(--scene-line)" stroke-width="2"/>' +
+      '<g class="blade"><path d="M0 0 C 4 -8 4 -18 0 -21 C -4 -18 -4 -8 0 0Z M0 0 C 8 4 18 4 21 0 C 18 -4 8 -4 0 0Z M0 0 C -4 8 -4 18 0 21 C 4 18 4 8 0 0Z M0 0 C -8 -4 -18 -4 -21 0 C -18 4 -8 4 0 0Z" fill="#7d8f9c"/></g><circle r="3.5" fill="#33424d"/></g>' +
+      '<text x="884" y="190" text-anchor="middle" id="sFan">0 %</text>' +
+      // жылытқыш
+      '<g id="heaterG"><rect x="878" y="232" width="38" height="52" rx="4" fill="#cfd8de" stroke="#8a9aa6"/>' +
+      '<path d="M886 238v40M894 238v40M902 238v40M910 238v40" stroke="#8a9aa6" stroke-width="2"/><circle id="heatLed" cx="912" cy="236" r="2.5" fill="#8a9aa6"/></g>' +
+      // зарядтау станциясы
+      '<g id="wallbox"><rect x="820" y="176" width="28" height="44" rx="5" fill="#33424d"/><rect x="826" y="184" width="16" height="4" rx="2" id="wbLed" fill="#8a9aa6"/>' +
+      '<text x="834" y="208" text-anchor="middle" style="font-size:9px;fill:#cfe">EV</text></g>' +
+      '<path id="cable" d="M834 220 C 834 260, 760 262, 700 254" fill="none" stroke="#33424d" stroke-width="4" stroke-linecap="round" opacity="0"/>' +
+      '<path id="cableFlow" d="M834 220 C 834 260, 760 262, 700 254" fill="none" stroke="#2cc2b4" stroke-width="2" stroke-dasharray="4 8" opacity="0"><animate attributeName="stroke-dashoffset" from="24" to="0" dur=".8s" repeatCount="indefinite"/></path>' +
+      // датчиктер
+      '<g><circle cx="790" cy="124" r="9" fill="var(--scene-wall)" stroke="var(--scene-line)"/><text x="790" y="128" text-anchor="middle" style="font-size:8px">CO</text></g>' +
+      '<text x="790" y="148" text-anchor="middle" id="sCO">0 ppm</text>' +
+      '<g><rect x="584" y="100" width="24" height="7" rx="3" fill="var(--scene-wall)" stroke="var(--scene-line)"/><circle id="smokeLed" cx="596" cy="109" r="2.2" fill="#8a9aa6"/></g>' +
+      '<g><path d="M916 104 l0 14 l-12 0 z" fill="var(--scene-wall)" stroke="var(--scene-line)"/><circle id="pirLed" cx="912" cy="114" r="2" fill="#8a9aa6"/></g>' +
+      '<rect x="917" y="248" width="6" height="14" rx="2" fill="#33424d"/>' +
+      '<line id="beam" x1="917" y1="255" x2="905" y2="255" stroke="#2cc2b4" stroke-width="1.5" stroke-dasharray="3 3" opacity="0"/>' +
+      '<g><rect x="756" y="294" width="10" height="5" rx="1" fill="#33424d"/><circle id="waterLed" cx="761" cy="293" r="2" fill="#8a9aa6"/></g>' +
+      '<g id="parkLight"><rect x="897" y="196" width="14" height="22" rx="4" fill="#33424d"/><circle id="parkLed" cx="904" cy="207" r="4.5" fill="#556"/></g>' +
+      '<text x="456" y="124" class="lbl" id="sIn">Іште 9 °C</text>' +
+      '<text x="456" y="140" id="sHum">54 %</text>' +
+      // көліктер
+      '<g id="visG" transform="translate(-400 0)">' + carSVG('visCar', '#8b6a4f', '913 XYZ 05') + '</g>' +
+      '<g id="carG" transform="translate(' + (carX(SG.CFG.parkX) - 270) + ' 0)">' + carSVG('ownCar', '#2f6aa0', '777 AAA 02') + '</g>' +
+      '<rect x="420" y="108" width="4" height="192" fill="var(--scene-line)"/>' +
+      '</svg>';
+  }
+
+  function renderScene() {
+    const svg = $('#scene'); if (!svg) return;
+    const s = st.s, g = st.gate, car = st.car;
+    const p = g.pos / 100;
+    $('#gatePanelR').setAttribute('height', Math.max(0, 190 * (1 - p)).toFixed(1));
+    $('#gateTop').setAttribute('width', (190 * p * 1.05).toFixed(1));
+    $('#sGate').textContent = 'Қақпа ' + (g.pos < 0.5 ? 'жабық' : Math.round(g.pos) + ' %');
+    $('#sOut').textContent = 'Сыртта ' + f1(st.out.temp) + ' °C';
+    $('#sIn').textContent = 'Іште ' + f1(s.temp) + ' °C';
+    $('#sHum').textContent = 'ылғ. ' + Math.round(s.hum) + ' %';
+    $('#sCO').textContent = Math.round(s.co) + ' ppm';
+    $('#sCO').style.fill = s.co >= 100 ? 'var(--crit)' : s.co >= 35 ? 'var(--warn-ink)' : '';
+    $('#lampGlow').setAttribute('opacity', st.light.on ? 1 : 0);
+    $('#heatGlow').setAttribute('opacity', st.heater.on && !st.faults.heater ? 1 : 0);
+    $('#heatLed').setAttribute('fill', st.heater.on ? (st.faults.heater ? '#f2a516' : '#ff5a36') : '#8a9aa6');
+    $('#fanG').classList.toggle('spin', st.fan.speed > 0 && !st.faults.fan);
+    $('#fanG .blade').style.animationDuration = (st.fan.speed > 0 ? (1.6 - st.fan.speed / 100 * 1.25) : 1).toFixed(2) + 's';
+    $('#sFan').textContent = st.faults.fan ? 'ақау' : st.fan.speed + ' %';
+    $('#coHaze').setAttribute('opacity', Math.min(0.5, s.co / 260).toFixed(3));
+    $('#smokeHaze').setAttribute('opacity', Math.min(0.72, s.smoke / 110).toFixed(3));
+    $('#puddle').setAttribute('rx', Math.min(150, s.water * 12).toFixed(1));
+    $('#smokeLed').setAttribute('fill', s.smoke >= 8 ? '#ff3b3b' : '#8a9aa6');
+    $('#pirLed').setAttribute('fill', s.motion ? '#ff3b3b' : '#8a9aa6');
+    $('#waterLed').setAttribute('fill', s.water >= 1 ? '#4aa3df' : '#8a9aa6');
+    $('#beacon').setAttribute('opacity', st.siren.on ? 1 : 0);
+    const inside = car.state !== 'away' && car.x > 0.05;
+    $('#beam').setAttribute('opacity', inside ? 1 : 0);
+    $('#parkLed').setAttribute('fill', !inside ? '#556' : s.dist < 50 ? '#ff3b3b' : s.dist < 120 ? '#f2a516' : '#16c55a');
+    // көлік
+    const cg = $('#carG');
+    cg.style.display = car.state === 'away' ? 'none' : '';
+    cg.setAttribute('transform', 'translate(' + (carX(car.x) - 270).toFixed(1) + ' 0)');
+    cg.querySelector('.snowcap').setAttribute('opacity', Math.min(1, car.snow * 1.2).toFixed(2));
+    cg.querySelector('.exhaust').setAttribute('opacity', car.engine ? 1 : 0);
+    const charging = st.charger.power > 0;
+    $('#cable').setAttribute('opacity', car.state === 'parked' ? 1 : 0);
+    $('#cableFlow').setAttribute('opacity', charging ? 1 : 0);
+    $('#wbLed').setAttribute('fill', charging ? '#2cc2b4' : car.state === 'parked' ? '#f2a516' : '#8a9aa6');
+    const vz = st.visitor, vg = $('#visG');
+    vg.style.display = vz ? '' : 'none';
+    if (vz) vg.setAttribute('transform', 'translate(' + (carX(vz.x) - 270).toFixed(1) + ' 0)');
+    if (vz) vg.querySelector('.exhaust').setAttribute('opacity', 1);
+    // камера жарқылы
+    if (st.lastScan && st.lastScan.ts !== renderScene._scan) {
+      renderScene._scan = st.lastScan.ts;
+      const cone = $('#camCone'); cone.classList.remove('scan'); void cone.getBBox(); cone.classList.add('scan');
+    }
+  }
+
+  /* ---------- Бет құрылымдары ---------- */
+  function kpi(id, icon, label) {
+    return '<div class="kpi" id="k-' + id + '"><div class="k-l">' + ic(icon) + label + '</div><div class="k-v num" id="kv-' + id + '">—</div><div class="k-s" id="ks-' + id + '">&nbsp;</div></div>';
+  }
+  function qb(id, icon, label, alert) {
+    return '<button class="qb' + (alert ? ' alert' : '') + '" id="qb-' + id + '" data-act="q-' + id + '">' + ic(icon) + '<b>' + label + '</b><small id="qs-' + id + '">—</small></button>';
+  }
+  const SC_ORDER = ['arrive', 'leave', 'visitor', 'co_auto', 'co_manual', 'fire', 'leak', 'frost', 'obstacle', 'intrusion', 'peak'];
+
+  const TPL = {
+    dash: () =>
+      '<div class="kpis">' + kpi('temp', 'thermo', 'Ішкі температура') + kpi('co', 'cloud', 'CO (улы газ)') + kpi('hum', 'drop', 'Ылғалдылық') +
+      kpi('power', 'zap', 'Жалпы қуат') + kpi('energy', 'plug', 'Энергия бүгін') + kpi('soc', 'battery', 'Көлік заряды') + '</div>' +
+      '<div class="grid dash"><div class="col">' +
+      '<section class="card"><div class="card-h"><h2>' + ic('gate') + 'Гараж</h2><div class="tabs" id="dashChips"></div></div>' +
+      '<div class="scene-wrap">' + sceneSVG() + '</div>' +
+      '<div class="park" style="margin-top:12px"><span class="muted" style="font-size:12px;white-space:nowrap">Тұрақ көмекшісі</span><div class="bar"><i id="parkPtr" style="left:100%"></i></div><b class="num" id="parkTxt" style="min-width:110px;text-align:right">—</b></div>' +
+      '<div class="quick">' + qb('gate', 'gate', 'Қақпа') + qb('light', 'bulb', 'Жарық') + qb('fan', 'fan', 'Желдеткіш') + qb('heater', 'flame', 'Жылыту') + qb('charge', 'plug', 'Зарядтау') + qb('arm', 'shield', 'Күзет', true) + '</div>' +
+      '</section>' +
+      '<div class="grid g2"><section class="card"><div class="card-h"><h2>' + ic('cloud') + 'Ауа сапасы</h2><span class="muted">CO, ppm · соңғы 15 мин</span></div><canvas class="ch" id="chDashCo"></canvas></section>' +
+      '<section class="card"><div class="card-h"><h2>' + ic('zap') + 'Қуат</h2><span class="muted">кВт · шегі 9 кВт</span></div><canvas class="ch" id="chDashP"></canvas></section></div>' +
+      '<section class="card"><div class="card-h"><h2>' + ic('play') + 'Сынақ сценарийлері</h2></div><div class="scen scen-grid">' +
+      SC_ORDER.map((id) => '<button data-scn="' + id + '"><b>' + SG.SCENARIOS[id].name + '</b><small>' + SG.SCENARIOS[id].desc + '</small></button>').join('') +
+      '<button data-scn="reset" class="reset"><b>' + SG.SCENARIOS.reset.name + '</b><small>' + SG.SCENARIOS.reset.desc + '</small></button></div></section>' +
+            '</div><div class="col">' +
+      '<section class="card"><div class="card-h"><h2>' + ic('bell') + 'Белсенді ескертулер</h2><button class="btn sm" data-cmd="ack_all">Қабылдау</button></div><div class="list" id="dashAlarms"></div></section>' +
+      '<section class="card"><div class="card-h"><h2>' + ic('spark') + 'ИИ талдауы</h2><button class="btn sm" data-nav="ai">Сұрау</button></div><div id="dashIns"></div></section>' +
+'</div></div>',
+
+    devices: () =>
+      '<div class="devs">' +
+      '<section class="card dev"><div class="card-h"><h2>' + ic('gate') + 'Секциялық қақпа</h2><span class="chip" id="dGateChip">—</span></div>' +
+      '<div class="big num" id="dGatePos">0<small> %</small></div><div class="meter"><i id="dGateBar" style="width:0"></i></div>' +
+      '<div class="ctl"><button class="btn sm primary" data-cmd="gate_open">Ашу</button><button class="btn sm" data-cmd="gate_stop">Тоқтату</button><button class="btn sm" data-cmd="gate_close">Жабу</button><button class="btn sm" data-cmd="gate_set" data-arg="30">30 %</button></div>' +
+      '<div style="margin-top:10px"><div class="row"><span>Фотодатчик (кедергі)</span><b id="dGateOb">—</b></div><div class="row"><span>Цикл саны</span><b class="num" id="dGateCyc">—</b></div><div class="row"><span>Мотор тогы</span><b class="num" id="dGateCur">—</b></div></div></section>' +
+      '<section class="card dev"><div class="card-h"><h2>' + ic('bulb') + 'Жарық</h2><span class="chip" id="dLightChip">—</span></div>' +
+      '<div class="row"><span>Қолмен қосу</span><button class="switch" role="switch" id="swLight" data-act="sw-light" aria-label="Жарық"></button></div>' +
+      '<div class="row"><span>Қозғалыс датчигі</span><b id="dMotion">—</b></div><div class="row"><span>Автоматты өшу</span><b id="dLightDelay">—</b></div>' +
+      '<p class="note" style="margin-top:10px">Қозғалыс болса жарық өзі жанады, қозғалыс тоқтаған соң өшеді. Күзет, өрт және CO дабылында мәжбүрлі қосылады.</p></section>' +
+      '<section class="card dev"><div class="card-h"><h2>' + ic('fan') + 'Желдеткіш</h2><span class="chip" id="dFanChip">—</span></div>' +
+      '<div class="big num" id="dFanSp">0<small> %</small></div>' +
+      '<div class="field" style="margin-top:8px"><label for="fanRange">Қолмен мәні: <b id="fanRangeV">0 %</b></label><input type="range" id="fanRange" min="0" max="100" step="10" value="0"></div>' +
+      '<p class="note" style="margin-top:10px" id="dFanWhy">—</p></section>' +
+      '<section class="card dev"><div class="card-h"><h2>' + ic('flame') + 'Жылыту (термостат)</h2><span class="chip" id="dHeatChip">—</span></div>' +
+      '<div class="big num" id="dHeatT">—</div>' +
+      '<div class="row"><span>Мақсатты температура</span><span style="display:flex;gap:6px;align-items:center"><button class="btn sm icon" data-act="sp-">−</button><b class="num" id="dHeatSp">10 °C</b><button class="btn sm icon" data-act="sp+">+</button></span></div>' +
+      '<div class="row"><span>Күшейту (15 °C) / қолмен</span><button class="switch" role="switch" id="swHeat" data-act="sw-heat" aria-label="Жылытқыш"></button></div>' +
+      '<div class="row"><span>Сыртқы температура</span><b class="num" id="dOutT">—</b></div></section>' +
+      '<section class="card dev"><div class="card-h"><h2>' + ic('plug') + 'Зарядтау станциясы</h2><span class="chip" id="dChChip">—</span></div>' +
+      '<div class="big num" id="dChP">0<small> кВт</small></div>' +
+      '<div class="seg" style="margin-top:8px" id="chModeSeg"><button data-cmd="charge_smart">Ақылды</button><button data-cmd="charge_now">Дереу</button><button data-cmd="charge_off">Өшір</button></div>' +
+      '<div class="row" style="margin-top:8px"><span>Заряд</span><b class="num" id="dChSoc">—</b></div><div class="row"><span>Күйі</span><b id="dChWhy">—</b></div></section>' +
+      '<section class="card dev"><div class="card-h"><h2>' + ic('valve') + 'Су клапаны және сирена</h2></div>' +
+      '<div class="row"><span>Су клапаны</span><span style="display:flex;gap:6px;align-items:center"><b id="dValve">—</b><button class="btn sm" data-act="valve">Ауыстыру</button></span></div>' +
+      '<div class="row"><span>Сирена</span><span style="display:flex;gap:6px;align-items:center"><b id="dSiren">—</b><button class="btn sm" data-cmd="siren_silence">Өшіру</button></span></div>' +
+      '<div class="row"><span>Күзет</span><span style="display:flex;gap:6px;align-items:center"><b id="dArm">—</b><button class="btn sm" data-act="q-arm">Ауыстыру</button></span></div>' +
+      '<div class="row"><span>Көлік қозғалтқышы</span><span style="display:flex;gap:6px;align-items:center"><b id="dEngine">—</b><button class="btn sm" data-cmd="engine_off">Өшіру</button></span></div></section>' +
+      '</div>' +
+      '<div class="grid g2"><section class="card"><div class="card-h"><h2>' + ic('pulse') + 'Датчиктер</h2><span class="muted">Мәнді қолмен беріп, жүйенің реакциясын тексеруге болады</span></div>' +
+      '<div class="tbl-wrap"><table class="tbl sensors-t"><thead><tr><th>Датчик</th><th>Мәні</th><th>Күйі</th><th>Қолмен беру</th></tr></thead><tbody>' +
+      [['temp', 'Температура', '°C'], ['co', 'CO (көміртегі тотығы)', 'ppm'], ['hum', 'Ылғалдылық', '%'], ['smoke', 'Түтін', '%'], ['water', 'Су деңгейі (еден)', 'мм'], ['dist', 'Ультрадыбыстық арақашықтық', 'см']].map(([k, n, u]) =>
+        '<tr><td>' + n + '</td><td class="mono" id="sv-' + k + '">—</td><td id="ss-' + k + '">—</td><td>' + (k === 'dist' ? '<span class="muted">тек оқу</span>' : '<span style="display:flex;gap:6px"><input class="inp sm" type="number" step="any" id="si-' + k + '" aria-label="' + n + '"><button class="btn sm" data-act="setsens" data-arg="' + k + '">Орнату</button></span>') + '</td></tr>').join('') +
+      '<tr><td>Қозғалыс (PIR)</td><td class="mono" id="sv-motion">—</td><td></td><td></td></tr><tr><td>Фотодатчик (қақпа)</td><td class="mono" id="sv-ob">—</td><td></td><td></td></tr>' +
+      '</tbody></table></div></section>' +
+      '<section class="card"><div class="card-h"><h2>' + ic('x') + 'Ақау имитациясы</h2><span class="muted">Жүйені тексеру үшін</span></div>' +
+      [['heater', 'Жылытқыш ақауы (қосылады, бірақ жылытпайды)'], ['fan', 'Желдеткіш ақауы'], ['leak', 'Су құбыры жарылды'], ['fire', 'Түтін / өрт'], ['intruder', 'Бөгде адам (қозғалыс)'], ['obstacle', 'Қақпа астында кедергі'], ['gateWear', 'Қақпа моторының тозуы (+0,35 А)']].map(([k, n]) =>
+        '<div class="row dev" style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--line-2)"><span>' + n + '</span><button class="switch" role="switch" data-act="fault" data-arg="' + k + '" id="fl-' + k + '" aria-label="' + n + '"></button></div>').join('') +
+      '<div class="row" style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--line-2)"><span>Сыртқы температура</span><span style="display:flex;gap:6px"><input class="inp sm" type="number" id="outT" aria-label="Сыртқы температура"><button class="btn sm" data-act="setout">Орнату</button></span></div>' +
+      '</section></div>',
+
+    rules: () =>
+      '<section class="card"><div class="card-h"><h2>' + ic('zap') + 'Автоматтандыру ережелері</h2><span class="muted">Шекті өзгертіп, ережені қосуға не өшіруге болады</span></div>' +
+      '<div class="tbl-wrap"><table class="tbl" id="rulesT"><thead><tr><th>Ереже</th><th>Шек</th><th>Қалыпқа келу</th><th>Әрекет</th><th>Түрі</th><th>Күйі</th><th>Қосулы</th></tr></thead><tbody>' +
+      st.rules.map((r) => '<tr data-rule="' + r.id + '"><td><b>' + esc(r.name) + '</b><div class="muted" style="font-size:12px">' + esc(r.desc) + '</div></td>' +
+        '<td>' + (r.op === 'event' && r.id !== 'autolight' ? '<span class="muted">оқиға</span>' : '<span style="display:flex;align-items:center;gap:4px">' + (r.op === '<=' ? '≤' : r.op === 'event' ? '' : '≥') + '<input class="inp sm" type="number" step="any" data-rf="on" value="' + r.on + '" aria-label="Шек"> <span class="muted">' + r.unit + '</span></span>') + '</td>' +
+        '<td>' + (r.op === 'event' || r.id === 'autoclose' ? '<span class="muted">—</span>' : '<input class="inp sm" type="number" step="any" data-rf="off" value="' + r.off + '" aria-label="Қалыпқа келу шегі">') + '</td>' +
+        '<td>' + esc(r.action) + '</td><td>' + (r.safety ? '<span class="chip crit nodot">Қауіпсіздік</span>' : '<span class="chip acc nodot">Жайлылық</span>') + '</td>' +
+        '<td data-rs></td><td><button class="switch" role="switch" data-act="rule-toggle" aria-label="Ережені қосу"></button></td></tr>').join('') +
+      '</tbody></table></div></section>' +
+      '<div class="grid g3">' +
+      '<section class="card"><div class="card-h"><h2>' + ic('pulse') + 'Гистерезис</h2></div><p>Ереже бір шекте қосылып, басқа, қауіпсіз шекте өшеді. Мысалы, CO 35 ppm-де желдеткіш қосылады, ал тек 25 ppm-нен төмен түскенде ғана өшеді. Осылайша құрылғы қайта-қайта қосылып-өшпейді.</p></section>' +
+      '<section class="card"><div class="card-h"><h2>' + ic('shield') + 'Қауіпсіздік блоктауы</h2></div><p>«Қауіпсіздік» ережелері (CO, өрт, су, аяз, кедергі, қуат шегі) <b>Қолмен</b> режимде де жұмыс істейді. Пайдаланушы мен ИИ-дің қауіпті командалары (мысалы, CO жоғары кезде қақпаны жабу) қабылданбайды.</p></section>' +
+      '<section class="card"><div class="card-h"><h2>' + ic('sliders') + 'Төрт режим</h2></div><dl class="kv"><dt>Авто</dt><dd>барлық ереже</dd><dt>Қолмен</dt><dd>тек қауіпсіздік ережелері</dd><dt>Үнемдеу</dt><dd>термостат 5 °C, жарық тез сөнеді</dd><dt>Кетіп қалдым</dt><dd>күзет + үнемдеу, қақпа жабық</dd></dl></section>' +
+      '</div>',
+
+    access: () =>
+      '<div class="grid g2"><section class="card"><div class="card-h"><h2>' + ic('scan') + 'Камера және нөмір тану (ANPR)</h2><span class="chip acc nodot" id="camChip">Күту</span></div>' +
+      '<div class="cam"><svg id="camSvg" viewBox="0 0 640 360"></svg><div class="osd" id="camOsd">CAM-01 · Қақпа алды</div><div class="rec">● REC</div></div>' +
+      '<div class="pipeline" id="pipeline"></div></section>' +
+      '<div class="col"><section class="card" id="pendingCard"><div class="card-h"><h2>' + ic('car') + 'Қақпа алдында</h2></div><div id="pendingBox"></div></section>' +
+      '<section class="card"><div class="card-h"><h2>' + ic('key') + 'Ақ тізім</h2></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Нөмір</th><th>Иесі</th><th></th></tr></thead><tbody id="wlBody"></tbody></table></div>' +
+      '<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><input class="inp" id="wlPlate" placeholder="123 ABC 02" style="width:130px" aria-label="Нөмір"><input class="inp" id="wlOwner" placeholder="Иесі" style="flex:1;min-width:120px" aria-label="Иесі"><button class="btn sm primary" data-act="wl-add">' + ic('plus') + 'Қосу</button></div></section>' +
+      '<section class="card"><div class="card-h"><h2>' + ic('key') + 'Қонақ рұқсаты (уақытша)</h2></div><div class="list" id="guestList"></div>' +
+      '<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><input class="inp" id="gPlate" placeholder="512 KZA 02" style="width:130px" aria-label="Қонақ нөмірі"><select class="inp" id="gHours" aria-label="Мерзімі"><option value="2">2 сағат</option><option value="6">6 сағат</option><option value="24">1 тәулік</option></select><button class="btn sm primary" data-act="g-add">Беру</button></div></section></div></div>' +
+      '<section class="card"><div class="card-h"><h2>' + ic('chart') + 'Кіру журналы</h2></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Уақыт</th><th>Нөмір</th><th>Кім</th><th>Шешім</th><th>Кім шешті</th></tr></thead><tbody id="accBody"></tbody></table></div></section>',
+
+    energy: () =>
+      '<div class="kpis">' + kpi('ep', 'zap', 'Қазіргі қуат') + kpi('ek', 'plug', 'Бүгін') + kpi('ec', 'chart', 'Құны бүгін') + kpi('et', 'pulse', 'Қазіргі тариф') + kpi('ef', 'spark', 'Тәулік болжамы') + kpi('es', 'battery', 'Заряд') + '</div>' +
+      '<div class="grid g2"><section class="card"><div class="card-h"><h2>' + ic('zap') + 'Қуат үлесі (қазір)</h2></div><div style="display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:center"><canvas id="chDonut" style="width:200px;height:200px"></canvas><div class="list" id="donutLeg"></div></div></section>' +
+      '<section class="card"><div class="card-h"><h2>' + ic('battery') + 'Ақылды зарядтау жоспарлаушысы</h2><span class="chip" id="evChip">—</span></div>' +
+      '<div class="socbar"><i id="evBar" style="width:0"></i><u id="evTarget" style="left:80%"></u></div>' +
+      '<div style="display:flex;justify-content:space-between;margin-top:4px" class="muted"><span id="evSoc">—</span><span id="evTgtTxt">мақсат 80 %</span></div>' +
+      '<div class="grid g2" style="margin-top:12px;gap:12px"><div class="field"><label for="evTgt">Мақсатты заряд: <b id="evTgtV">80 %</b></label><input type="range" id="evTgt" min="20" max="100" step="5"></div>' +
+      '<div class="field"><label for="evDep">Кету уақыты</label><input class="inp" type="time" id="evDep"></div></div>' +
+      '<div class="note acc" style="margin-top:12px" id="evPlan">—</div></section></div>' +
+      '<div class="grid g2"><section class="card"><div class="card-h"><h2>' + ic('chart') + 'Сағат бойынша тұтыну</h2><span class="muted">кВт·сағ, бүгін · түнгі тариф 23:00–07:00</span></div><canvas class="ch" id="chHours"></canvas></section>' +
+      '<section class="card"><div class="card-h"><h2>' + ic('plug') + 'Құрылғылар бойынша (бүгін)</h2></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Құрылғы</th><th>Қазір, кВт</th><th>Бүгін, кВт·сағ</th><th>Үлесі</th></tr></thead><tbody id="devEnergy"></tbody></table></div>' +
+      '<p class="note" style="margin-top:10px">Тариф мәндері мысал ретінде алынған: күндіз ' + SG.CFG.tariffDay + ' ₸, түнде ' + SG.CFG.tariffNight + ' ₸ / кВт·сағ. Қуат шегі — ' + st.rules.find((r) => r.id === 'power').on + ' кВт (кіріс автоматы).</p></section></div>',
+
+    alarms: () =>
+      '<section class="card"><div class="card-h"><h2>' + ic('bell') + 'Белсенді ескертулер</h2><div class="tabs"><button class="btn sm" data-cmd="siren_silence">' + ic('siren') + 'Сиренаны өшіру</button><button class="btn sm" data-cmd="ack_all">Барлығын қабылдау</button></div></div><div class="list" id="alList"></div></section>' +
+      '<section class="card"><div class="card-h"><h2>' + ic('chart') + 'Оқиғалар журналы</h2><div class="tabs"><div class="seg" id="evFilter"><button data-flt="all" aria-pressed="true">Барлығы</button><button data-flt="crit">Апат</button><button data-flt="warn">Ескерту</button><button data-flt="info">Ақпарат</button></div><button class="btn sm" data-act="exp-events">' + ic('download') + 'CSV</button></div></div>' +
+      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Уақыт</th><th>Деңгей</th><th>Оқиға</th><th>Толығырақ</th></tr></thead><tbody id="evBody"></tbody></table></div></section>',
+
+    history: () =>
+      '<div class="card-h" style="margin:0"><div class="seg" id="rangeSeg"><button data-rng="900" aria-pressed="true">15 мин</button><button data-rng="3600">1 сағ</button><button data-rng="21600">6 сағ</button><button data-rng="0">Барлығы</button></div><span class="muted">Виртуалды уақыт · әр 5 секунд сайын жазылады</span></div>' +
+      '<div class="grid g2">' +
+      '<section class="card"><div class="card-h"><h2>' + ic('thermo') + 'Температура, °C</h2></div><canvas class="ch tall" id="chT"></canvas><div class="legend"><span><i style="background:var(--m2)"></i>Іште</span><span><i style="background:var(--m3)"></i>Сыртта</span><span><i style="background:var(--warn)"></i>Аяздан қорғау шегі</span></div></section>' +
+      '<section class="card"><div class="card-h"><h2>' + ic('cloud') + 'CO, ppm</h2></div><canvas class="ch tall" id="chCO"></canvas><div class="legend"><span><i style="background:var(--m7)"></i>CO</span><span><i style="background:var(--warn)"></i>Желдету 35</span><span><i style="background:var(--crit)"></i>Қауіпті 100</span></div></section>' +
+      '<section class="card"><div class="card-h"><h2>' + ic('drop') + 'Ылғалдылық, %</h2></div><canvas class="ch tall" id="chH"></canvas></section>' +
+      '<section class="card"><div class="card-h"><h2>' + ic('zap') + 'Қуат, кВт және заряд, %</h2></div><canvas class="ch tall" id="chP"></canvas><div class="legend"><span><i style="background:var(--m1)"></i>Қуат</span><span><i style="background:var(--m4)"></i>Заряд ÷ 10</span><span><i style="background:var(--crit)"></i>Шегі</span></div></section>' +
+      '</div>',
+
+    ai: () =>
+      '<div class="grid ai-grid"><section class="card chat" style="min-height:620px"><div class="card-h"><h2>' + ic('spark') + 'Гараж-ИИ</h2><div class="ai-engine"><span class="chip acc" id="engChip">Жергілікті ИИ</span><button class="btn sm" data-act="chat-clear">Тазалау</button></div></div>' +
+      chatBody('main') + '</section>' +
+      '<div class="col"><section class="card"><div class="card-h"><h2>' + ic('pulse') + 'ИИ талдауы (нақты уақытта)</h2></div><div id="aiIns"></div></section>' +
+      '<section class="card"><div class="card-h"><h2>' + ic('gear') + 'Болжамды қызмет көрсету</h2></div><canvas class="ch" id="chGate"></canvas><p class="muted" style="font-size:12px;margin-top:6px" id="gateTxt">—</p></section>' +
+      '<section class="card"><div class="card-h"><h2>' + ic('chart') + 'Есеп</h2></div><button class="btn primary" data-act="report" style="width:100%">Күндізгі есепті құру</button><p class="muted" style="font-size:12px;margin-top:8px">ИИ күндізгі энергияны, оқиғаларды және кеңестерді қорытындылайды.</p></section></div></div>',
+
+    settings: () =>
+      '<div class="grid g2"><section class="card"><div class="card-h"><h2>' + ic('db') + 'Деректер қоры</h2><span class="chip ok">localStorage · жергілікті</span></div>' +
+      '<dl class="kv" id="dbStats"></dl>' +
+      '<div class="tabs" style="margin-top:12px"><button class="btn sm" data-act="exp-json">' + ic('download') + 'JSON экспорт</button><button class="btn sm" data-act="imp-json">' + ic('upload') + 'JSON импорт</button><button class="btn sm" data-act="exp-csv">' + ic('download') + 'Тарих CSV</button><button class="btn sm danger" data-act="reset-all">' + ic('trash') + 'Барлығын өшіру</button></div>' +
+      '<p class="note" style="margin-top:12px">Күй әр 10 секунд сайын браузерге сақталады: ережелер, ақ тізім, қонақтар, оқиғалар, тарих, энергия. Бетті жаңартсаңыз, деректер жоғалмайды. Интернет қажет емес.</p></section>' +
+      '<section class="card"><div class="card-h"><h2>' + ic('spark') + 'Бұлттық ИИ (міндетті емес)</h2><span class="chip" id="cloudChip">Өшірулі</span></div>' +
+      '<div class="field"><label>ИИ қозғалтқышы</label><div class="seg" id="engSeg"><button data-eng="local">Жергілікті (интернетсіз)</button><button data-eng="cloud">Claude API</button></div></div>' +
+      '<div class="field" style="margin-top:10px"><label for="apiKey">Anthropic API кілті (тек осы браузерде сақталады)</label><input class="inp" type="password" id="apiKey" placeholder="sk-ant-…" autocomplete="off"></div>' +
+      '<div class="field" style="margin-top:10px"><label for="apiModel">Модель</label><input class="inp" id="apiModel"></div>' +
+      '<p class="note" style="margin-top:12px">Бұлттық режимде модель гараж күйін JSON түрінде алады және тек <span class="mono">garage_command</span> құралы арқылы басқарады. Әр команда сол қауіпсіздік валидаторынан өтеді. Байланыс болмаса, жергілікті ИИ-ге автоматты түрде ауысады.</p></section></div>' +
+      '<div class="grid g3"><section class="card"><div class="card-h"><h2>' + ic('key') + 'Қауіпсіздік</h2></div><div class="field"><label for="pinNew">Күзет PIN-коды (4 сан)</label><div style="display:flex;gap:6px"><input class="inp" id="pinNew" inputmode="numeric" maxlength="4" placeholder="••••" style="width:100px"><button class="btn sm" data-act="pin">Өзгерту</button></div></div><p class="muted" style="font-size:12px;margin-top:8px">Демо PIN: 1234. Күзетті өшіру — PIN арқылы ғана, ИИ PIN-ді болжай алмайды.</p></section>' +
+      '<section class="card"><div class="card-h"><h2>' + ic('volume') + 'Интерфейс</h2></div><div class="row" style="display:flex;justify-content:space-between;align-items:center;padding:6px 0"><span>ИИ жауабын дауыстап оқу</span><button class="switch" role="switch" id="swTts" data-act="tts" aria-label="Дауыс"></button></div><div class="row" style="display:flex;justify-content:space-between;align-items:center;padding:6px 0"><span>Қараңғы тақырып</span><button class="switch" role="switch" id="swDark" data-act="theme" aria-label="Қараңғы тақырып"></button></div></section>' +
+      '<section class="card"><div class="card-h"><h2>' + ic('gate') + 'Жоба туралы</h2></div><dl class="kv"><dt>Жоба</dt><dd>Smart Garage</dd><dt>Технология</dt><dd>HTML, CSS, JavaScript (кітапханасыз)</dd><dt>Модульдер</dt><dd>core · ai · charts · app</dd><dt>Сақтау</dt><dd>localStorage, JSON/CSV</dd></dl></section></div>',
+  };
+
+  function chatBody(where) {
+    return '<div class="msgs" id="msgs-' + where + '" aria-live="polite"></div>' +
+      '<div class="chips">' + ['Жағдай қалай?', 'Қақпаны аш', 'Зарядтау қашан толады?', 'Неге дабыл?', 'Кеңес бер', 'Мотор қашан жөндеу керек?', 'Көмек'].map((q) => '<button data-q="' + q + '">' + q + '</button>').join('') + '</div>' +
+      '<form class="composer" data-chat="' + where + '"><button type="button" class="btn icon mic" data-act="mic" title="Дауыспен айту" aria-label="Микрофон">' + ic('mic') + '</button><input name="q" autocomplete="off" placeholder="Мысалы: жарықты қос және қақпаны жап" aria-label="Хабарлама"><button class="btn primary" type="submit" aria-label="Жіберу">' + ic('send') + '</button></form>';
+  }
+
+  function buildViews() {
+    $('#views').innerHTML = VIEWS.map((v) => '<section class="view" id="v-' + v.id + '" hidden>' + TPL[v.id]() + '</section>').join('');
+    $('#drawer').innerHTML = '<div class="card-h"><h2>' + ic('spark') + 'Гараж-ИИ</h2><button class="btn sm icon" data-act="drawer" aria-label="Жабу">' + ic('x') + '</button></div><div class="chat" style="flex:1;min-height:0;display:flex;flex-direction:column">' + chatBody('drawer') + '</div>';
+    renderChat();
+  }
+
+  function show(id) {
+    view = id;
+    VIEWS.forEach((v) => { $('#v-' + v.id).hidden = v.id !== id; });
+    $$('.nav-item').forEach((a) => a.setAttribute('aria-current', a.dataset.nav === id ? 'page' : 'false'));
+    const v = VIEWS.find((x) => x.id === id);
+    $('#vTitle').textContent = v.name; $('#vSub').textContent = v.sub;
+    $('#fab').hidden = id === 'ai';
+    if (id === 'ai') $('#drawer').hidden = true;
+    sig = {};
+    render(true);
+    if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id + location.search.replace(/^\?/, '?').replace(/^\?$/, ''));
+  }
+
+  /* ---------- Жаңарту ---------- */
+  let sig = {};
+  const changed = (k, v) => { const s = JSON.stringify(v); if (sig[k] === s) return false; sig[k] = s; return true; };
+  const setT = (id, t) => { const e = document.getElementById(id); if (e && e.textContent !== String(t)) e.textContent = t; };
+  const setH = (id, h) => { const e = document.getElementById(id); if (e && e.innerHTML !== h) e.innerHTML = h; };
+  const setV = (el, v) => { if (el && document.activeElement !== el && String(el.value) !== String(v)) el.value = v; };
+  const chip = (id, cls, text) => { const e = document.getElementById(id); if (!e) return; e.className = 'chip ' + cls; e.textContent = text; };
+  const sw = (el, on) => { if (el) el.setAttribute('aria-checked', on ? 'true' : 'false'); };
+
+  function renderTop() {
+    setT('clock', U.hhmmss(st.clock));
+    $('#pauseBtn').innerHTML = ic(st.paused ? 'play' : 'pause');
+    setV($('#speedSel'), st.speed);
+    $$('#modeSeg button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.arg === st.mode ? 'true' : 'false'));
+    const n = SG.activeAlarms(st).filter((a) => !a.acked).length;
+    ['bellCnt', 'navCnt'].forEach((id) => { const e = document.getElementById(id); if (e) { e.hidden = !n; e.textContent = n; } });
+    setH('navFoot', 'Режим: <b>' + SG.MODES[st.mode].name + '</b><br>Күзет: <b>' + (st.armed ? 'қосулы' : 'өшірулі') + '</b> · ×' + st.speed);
+  }
+
+  function stat(v, warn, crit, lower) {
+    if (lower) return v <= crit ? 'crit' : v <= warn ? 'warn' : 'ok';
+    return v >= crit ? 'crit' : v >= warn ? 'warn' : 'ok';
+  }
+  function setKpi(id, val, unit, sub, st_) {
+    setH('kv-' + id, val + (unit ? '<small>' + unit + '</small>' : ''));
+    setT('ks-' + id, sub);
+    const k = document.getElementById('k-' + id); if (k) k.dataset.st = st_ || 'ok';
+  }
+
+  function alarmHTML(a, full) {
+    let acts = '';
+    if (a.ruleId === 'visitor' && a.active && st.pending) acts = '<div class="acts"><button class="btn sm primary" data-cmd="allow_visitor">Рұқсат беру</button><button class="btn sm" data-cmd="deny_visitor">Бас тарту</button></div>';
+    else if (a.ruleId === 'intrusion' && a.active) acts = '<div class="acts"><button class="btn sm" data-act="disarm-prompt">Күзетті өшіру (PIN)</button></div>';
+    else if ((a.ruleId === 'co_vent' || a.ruleId === 'co_crit') && a.active && st.car.engine) acts = '<div class="acts"><button class="btn sm" data-cmd="engine_off">Қозғалтқышты қашықтан өшіру</button></div>';
+    return '<div class="alarm" data-sev="' + a.sev + '" data-acked="' + (a.acked || !a.active) + '"><span class="dot"></span><div><b>' + esc(a.title) + '</b><p>' + esc(a.text) + '</p>' + acts + '</div><time>' + U.hhmm(a.ts) + (full && !a.active ? '<br>жабылды' : '') + '</time></div>';
+  }
+  const emptyBox = (t, s) => '<div class="empty"><b>' + t + '</b><span>' + s + '</span></div>';
+  const ICON_OF = { flame: 'flame', bolt: 'zap', gear: 'gear', pulse: 'pulse', drop: 'drop', snow: 'snow', shield: 'shield', gate: 'gate', chart: 'chart' };
+  function insightsHTML(list) { return list.map((x) => '<div class="insight" data-sev="' + x.sev + '"><span class="ic">' + ic(ICON_OF[x.icon] || 'spark') + '</span><div><b>' + esc(x.title) + '</b><p>' + esc(x.text) + '</p></div></div>').join(''); }
+
+  const R = {
+    dash(force) {
+      const s = st.s;
+      setKpi('temp', f1(s.temp), ' °C', 'Сыртта ' + f1(st.out.temp) + ' °C · термостат ' + st.heater.setpoint + ' °C', st.flags.frost ? 'warn' : 'ok');
+      setKpi('co', Math.round(s.co), ' ppm', s.co >= 100 ? 'ҚАУІПТІ · қақпа ашылды' : s.co >= 35 ? 'Жоғары · желдету қосулы' : 'Қалыпты (шек 35)', stat(s.co, 35, 100));
+      setKpi('hum', Math.round(s.hum), ' %', st.car.snow > 0.05 && st.car.state === 'parked' ? 'Қар еріп жатыр' : 'Түтін ' + Math.round(s.smoke) + ' % · су ' + f1(s.water) + ' мм', s.smoke >= 8 || s.water >= 1 ? 'crit' : stat(s.hum, 75, 101));
+      setKpi('power', f1(s.power), ' кВт', 'Шегі ' + st.rules.find((r) => r.id === 'power').on + ' кВт' + (st.charger.limited ? ' · теңгерім' : ''), s.power >= 8.8 ? 'warn' : 'ok');
+      setKpi('energy', f1(st.energy.kwh), ' кВт·сағ', '≈ ' + f0(st.energy.cost) + ' ₸ · тариф ' + U.tariff(st.clock) + ' ₸', 'ok');
+      setKpi('soc', st.car.state === 'away' ? '—' : Math.round(st.car.soc), st.car.state === 'away' ? '' : ' %', st.car.state === 'away' ? 'Көлік гаражда жоқ' : (st.charger.power > 0 ? '⚡ ' + f1(st.charger.power) + ' кВт · ' : '') + st.charger.reason, 'ok');
+      renderScene();
+      const carTxt = { parked: 'Көлік гаражда', away: 'Көлік жоқ', arriving: 'Көлік кіруде', leaving: 'Көлік шығуда' }[st.car.state];
+      setH('dashChips', '<span class="chip ' + (st.mode === 'manual' ? 'warn' : 'acc') + '">' + SG.MODES[st.mode].name + '</span><span class="chip ' + (st.armed ? 'info' : '') + '">' + (st.armed ? 'Күзет қосулы' : 'Күзет өшірулі') + '</span><span class="chip ' + (st.car.state === 'parked' ? 'ok' : 'warn') + '">' + carTxt + '</span>');
+      const inside = st.car.state !== 'away' && st.car.x > 0.05;
+      const d = s.dist;
+      $('#parkPtr').style.left = (inside ? Math.min(100, d / 250 * 100) : 100) + '%';
+      setT('parkTxt', inside ? (d < 50 ? 'СТОП · ' : d < 120 ? 'Баяу · ' : '') + d + ' см' : '—');
+      // жылдам батырмалар
+      const qs = (id, on, txt) => { const b = document.getElementById('qb-' + id); if (b) b.setAttribute('aria-pressed', on ? 'true' : 'false'); setT('qs-' + id, txt); };
+      qs('gate', st.gate.pos > 0.5, st.gate.pos < 0.5 ? 'Жабық · ашу' : st.gate.pos > 99.5 ? 'Ашық · жабу' : Math.round(st.gate.pos) + ' %');
+      qs('light', st.light.on, st.light.on ? (st.light.user ? 'Қосулы' : 'Авто қосулы') : 'Өшірулі');
+      qs('fan', st.fan.speed > 0, st.fan.speed > 0 ? st.fan.speed + ' %' + (st.fan.user < st.fan.speed ? ' · авто' : '') : 'Өшірулі');
+      qs('heater', st.heater.on, (st.heater.on ? 'Қосулы' : 'Өшірулі') + ' · ' + st.heater.setpoint + ' °C');
+      qs('charge', st.charger.power > 0, { smart: 'Ақылды', now: 'Дереу', off: 'Өшірулі' }[st.charger.mode] + (st.charger.power > 0 ? ' · ' + f1(st.charger.power) + ' кВт' : ''));
+      qs('arm', st.armed, st.armed ? 'Қосулы' : 'Өшірулі');
+      const al = SG.activeAlarms(st);
+      if (changed('dashAl', al.map((a) => [a.id, a.acked, !!st.pending]))) setH('dashAlarms', al.length ? al.slice(0, 5).map((a) => alarmHTML(a)).join('') : emptyBox('Белсенді ескерту жоқ', 'Барлық көрсеткіш қалыпты шекте'));
+      if (force || tickN % 8 === 0) setH('dashIns', insightsHTML(SGAI.insights(st).slice(0, 4)));
+      if (force || tickN % 4 === 0) {
+        const h = st.hist.filter((x) => x.t > st.clock - 900e3);
+        Charts.line($('#chDashCo'), [{ name: 'CO', color: cssv('--m7'), data: h.map((x) => ({ x: x.t, y: x.co })), fill: true }], { min: 0, lines: [{ y: 35, label: '35', color: cssv('--warn') }, { y: 100, label: '100', color: cssv('--crit') }] });
+        Charts.line($('#chDashP'), [{ name: 'P', color: cssv('--m1'), data: h.map((x) => ({ x: x.t, y: x.p })), fill: true, step: true }], { min: 0, lines: [{ y: 9, label: 'шегі', color: cssv('--crit') }] });
+      }
+    },
+    devices() {
+      const s = st.s, g = st.gate;
+      setH('dGatePos', Math.round(g.pos) + '<small> %</small>'); $('#dGateBar').style.width = g.pos + '%';
+      const moving = g.pos !== g.target;
+      chip('dGateChip', moving ? 'warn' : g.pos > 0.5 ? 'info' : 'ok', moving ? (g.target > g.pos ? 'Ашылуда' : 'Жабылуда') : g.pos > 0.5 ? 'Ашық' : 'Жабық');
+      setH('dGateOb', s.obstacle ? '<span class="chip warn">Кедергі бар</span>' : '<span class="chip ok">Бос</span>');
+      setT('dGateCyc', f0(g.cycles)); setT('dGateCur', g.current ? g.current.toFixed(2).replace('.', ',') + ' А' : '0 А (тоқтап тұр)');
+      chip('dLightChip', st.light.on ? 'ok' : '', st.light.on ? 'Қосулы' : 'Өшірулі'); sw($('#swLight'), st.light.user);
+      setH('dMotion', s.motion ? '<span class="chip warn">Қозғалыс бар</span>' : '<span class="chip">Жоқ</span>');
+      setT('dLightDelay', Math.round(st.rules.find((r) => r.id === 'autolight').on * SG.MODES[st.mode].lightDelay) + ' с');
+      chip('dFanChip', st.faults.fan ? 'crit' : st.fan.speed ? 'ok' : '', st.faults.fan ? 'Ақау' : st.fan.speed ? 'Жұмыс' : 'Өшірулі');
+      setH('dFanSp', st.fan.speed + '<small> %</small>'); setV($('#fanRange'), st.fan.user); setT('fanRangeV', st.fan.user + ' %');
+      const why = []; if (st.flags.co_vent || st.flags.co_crit) why.push('CO ережесі: 100 %'); if (st.flags.humid) why.push('ылғалдылық ережесі: 40 %'); if (st.flags.smoke) why.push('өрт: желдеткіш бұғатталған');
+      setT('dFanWhy', why.length ? 'Автоматика: ' + why.join(', ') : 'Автоматика талап етпейді. Мәні = қолмен берілген мән.');
+      chip('dHeatChip', st.faults.heater ? 'crit' : st.heater.on ? 'ok' : '', st.faults.heater ? 'Ақау' : st.heater.on ? 'Қыздыруда' : 'Күту');
+      setH('dHeatT', f1(s.temp) + '<small> °C</small>'); setT('dHeatSp', st.heater.setpoint + ' °C'); sw($('#swHeat'), st.heater.user); setT('dOutT', f1(st.out.temp) + ' °C');
+      chip('dChChip', st.charger.power > 0 ? 'ok' : st.car.state === 'parked' ? 'info' : '', st.charger.power > 0 ? 'Зарядталуда' : st.car.state === 'parked' ? 'Қосылған' : 'Көлік жоқ');
+      setH('dChP', f1(st.charger.power) + '<small> кВт</small>'); setT('dChSoc', Math.round(st.car.soc) + ' % / ' + st.charger.target + ' %'); setT('dChWhy', st.charger.reason);
+      $$('#chModeSeg button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.cmd === 'charge_' + st.charger.mode ? 'true' : 'false'));
+      setH('dValve', st.valve.open ? '<span class="chip ok">Ашық</span>' : '<span class="chip crit">Жабық</span>');
+      setH('dSiren', st.siren.on ? '<span class="chip crit">Дабыл</span>' : '<span class="chip">Тыныш</span>');
+      setH('dArm', st.armed ? '<span class="chip info">Қосулы</span>' : '<span class="chip">Өшірулі</span>');
+      setH('dEngine', st.car.engine ? '<span class="chip warn">Жұмыс істеп тұр</span>' : '<span class="chip">Өшірулі</span>');
+      const sv = { temp: [s.temp, '°C', st.flags.frost ? 'warn' : 'ok'], co: [s.co, 'ppm', stat(s.co, 35, 100)], hum: [s.hum, '%', stat(s.hum, 75, 101)], smoke: [s.smoke, '%', stat(s.smoke, 3, 8)], water: [s.water, 'мм', stat(s.water, 0.3, 1)], dist: [s.dist, 'см', s.dist < 50 ? 'warn' : 'ok'] };
+      Object.entries(sv).forEach(([k, [v, u, c]]) => { setT('sv-' + k, f1(v) + ' ' + u); setH('ss-' + k, '<span class="chip ' + c + '">' + { ok: 'Қалыпты', warn: 'Ескерту', crit: 'Апат' }[c] + '</span>'); });
+      setT('sv-motion', s.motion ? 'иә' : 'жоқ'); setT('sv-ob', s.obstacle ? 'кедергі' : 'бос');
+      Object.keys(st.faults).forEach((k) => sw($('#fl-' + k), !!st.faults[k]));
+      setV($('#outT'), st.out.temp);
+    },
+    rules() {
+      $$('#rulesT tr[data-rule]').forEach((tr) => {
+        const r = st.rules.find((x) => x.id === tr.dataset.rule);
+        const on = SG.ruleOn(st, r.id), act = !!st.flags[r.id];
+        sw(tr.querySelector('.switch'), r.enabled);
+        tr.dataset.active = act; tr.dataset.sev = r.sev;
+        const html = !r.enabled ? '<span class="chip">Өшірулі</span>' : !on ? '<span class="chip warn nodot">Режимде өшік</span>' : act ? '<span class="chip ' + (r.sev === 'crit' ? 'crit' : 'warn') + '">Белсенді</span>' : '<span class="chip ok">Қалыпты</span>';
+        const td = tr.querySelector('[data-rs]'); if (td.innerHTML !== html) td.innerHTML = html;
+        $$('input[data-rf]', tr).forEach((inp) => setV(inp, r[inp.dataset.rf]));
+      });
+    },
+    access() {
+      const sc = st.lastScan;
+      if (changed('scan', sc && sc.ts)) {
+        $('#camSvg').innerHTML = camSVG(sc);
+        setH('pipeline', sc ? sc.steps.map((x, i) => '<div class="pipe"><i>' + (i + 1) + '</i><span>' + x.name + '</span><span class="mono muted">' + x.ms + ' мс</span></div>').join('') +
+          '<div class="pipe"><i>✓</i><span><span class="plate">' + esc(sc.plate) + '</span> · сенімділік <b>' + Math.round(sc.conf * 100) + ' %</b></span><span>' + (sc.match ? '<span class="chip ok">' + esc(sc.match.name) + '</span>' : '<span class="chip warn">Белгісіз</span>') + '</span></div>' :
+          '<p class="muted">Әзірге көлік танылмады. Басты панельдегі «Иесі үйге келді» немесе «Бөгде көлік» сценарийін іске қосыңыз.</p>');
+        chip('camChip', sc ? (sc.match ? 'ok' : 'warn') : 'acc', sc ? (sc.match ? 'Танылды' : 'Белгісіз нөмір') : 'Күту');
+      }
+      setT('camOsd', 'CAM-01 · Қақпа алды · ' + U.hhmmss(st.clock));
+      if (changed('pending', [st.pending, st.visitor && st.visitor.state, st.car.state])) {
+        setH('pendingBox', st.pending ? '<div class="alarm" data-sev="warn"><span class="dot"></span><div><b>Бөгде көлік: <span class="plate">' + esc(st.pending.plate) + '</span></b><p>Ақ тізімде жоқ. Кіргізу керек пе?</p><div class="acts"><button class="btn sm primary" data-cmd="allow_visitor">Рұқсат беру</button><button class="btn sm" data-cmd="deny_visitor">Бас тарту</button></div></div><time>' + U.hhmm(st.pending.ts) + '</time></div>' :
+          emptyBox('Қақпа алдында ешкім жоқ', st.car.state === 'parked' ? 'Иесінің көлігі гаражда' : 'Күту режимі'));
+      }
+      if (changed('wl', st.whitelist)) setH('wlBody', st.whitelist.map((w) => '<tr><td><span class="plate">' + esc(w.plate) + '</span></td><td>' + esc(w.owner) + '</td><td style="text-align:right">' + (w.role === 'owner' ? '' : '<button class="btn sm icon" data-act="wl-del" data-arg="' + esc(w.plate) + '" aria-label="Өшіру">' + ic('trash') + '</button>') + '</td></tr>').join(''));
+      const gs = st.guests.map((g) => [g.plate, g.until > st.clock, Math.ceil((g.until - st.clock) / 60000)]);
+      if (changed('guests', gs.map((x) => [x[0], x[1], Math.floor(x[2] / 10)]))) setH('guestList', st.guests.length ? st.guests.map((g) => '<div class="alarm" data-sev="info"><span class="dot"></span><div><b><span class="plate">' + esc(U.fmtPlate(g.plate)) + '</span></b><p>' + (g.until > st.clock ? 'Белсенді: ' + U.hhmm(g.until) + '-ге дейін' : 'Мерзімі өтті') + '</p></div><time>' + esc(g.name) + '</time></div>').join('') : emptyBox('Қонақ рұқсаты жоқ', 'ИИ-ге «қонақ 512 KZA 02 3 сағатқа» деп жазуға болады'));
+      if (changed('acc', st.access.length)) setH('accBody', st.access.length ? st.access.slice(0, 30).map((a) => '<tr><td class="mono">' + U.hhmmss(a.ts) + '</td><td><span class="plate">' + esc(a.plate) + '</span></td><td>' + esc(a.who) + '</td><td>' + (a.ok ? '<span class="chip ok">Рұқсат</span>' : '<span class="chip crit">Тыйым</span>') + '</td><td>' + esc(a.by) + '</td></tr>').join('') : '<tr><td colspan="5" class="muted">Жазба жоқ</td></tr>');
+    },
+    energy(force) {
+      const L = st.loads, bd = st.energy.byDevice;
+      const cp = SG.chargePlan(st);
+      setKpi('ep', f1(st.s.power), ' кВт', 'Шегі 9 кВт', st.s.power >= 8.8 ? 'warn' : 'ok');
+      setKpi('ek', f1(st.energy.kwh), ' кВт·сағ', 'Бүгінгі тұтыну', 'ok');
+      setKpi('ec', f0(st.energy.cost), ' ₸', 'Тарифке сай есептелді', 'ok');
+      setKpi('et', U.tariff(st.clock), ' ₸', U.isNight(st.clock) ? 'Түнгі тариф (07:00-ге дейін)' : 'Күндізгі (23:00-ден түнгі)', 'ok');
+      setKpi('ef', f1(SGAI.energyForecast(st).kwh), ' кВт·сағ', 'ИИ болжамы, тәулік соңына', 'ok');
+      setKpi('es', st.car.state === 'away' ? '—' : Math.round(st.car.soc), st.car.state === 'away' ? '' : ' %', st.charger.reason, 'ok');
+      const parts = [['base', 'Фондық', '--m7'], ['light', 'Жарық', '--m4'], ['fan', 'Желдеткіш', '--m3'], ['heater', 'Жылытқыш', '--m2'], ['gate', 'Қақпа', '--m6'], ['charger', 'Зарядтау', '--m1']];
+      if (force || tickN % 2 === 0) {
+        Charts.donut($('#chDonut'), parts.map(([k, , c]) => ({ v: L[k], color: cssv(c) })), { center: f1(st.s.power), sub: 'кВт' });
+        const total = parts.reduce((s, [k]) => s + bd[k], 0) || 1;
+        setH('donutLeg', parts.map(([k, n, c]) => '<div style="display:flex;justify-content:space-between;gap:10px;font-size:13px"><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:var(' + c + ');margin-right:6px"></i>' + n + '</span><b class="num">' + f1(L[k]) + ' кВт</b></div>').join(''));
+        setH('devEnergy', parts.map(([k, n]) => '<tr><td>' + n + '</td><td class="mono">' + f1(L[k]) + '</td><td class="mono">' + bd[k].toFixed(2).replace('.', ',') + '</td><td>' + Math.round(bd[k] / total * 100) + ' %</td></tr>').join(''));
+      }
+      if (force || tickN % 8 === 0) {
+        const hrs = Array.from({ length: 24 }, (_, i) => i);
+        Charts.bars($('#chHours'), hrs.map((h) => String(h).padStart(2, '0')), hrs.map((h) => st.energy.byHour[h] || 0), { colorFn: (i) => (i >= 23 || i < 7) ? cssv('--m3') : cssv('--m1'), every: 3 });
+      }
+      const soc = st.car.soc;
+      $('#evBar').style.width = (st.car.state === 'away' ? 0 : soc) + '%'; $('#evTarget').style.left = st.charger.target + '%';
+      setT('evSoc', st.car.state === 'away' ? 'Көлік жоқ' : Math.round(soc) + ' % · ' + f1(soc / 100 * SG.CFG.batteryKWh) + ' / ' + SG.CFG.batteryKWh + ' кВт·сағ');
+      setT('evTgtTxt', 'мақсат ' + st.charger.target + ' %'); setT('evTgtV', st.charger.target + ' %');
+      setV($('#evTgt'), st.charger.target); setV($('#evDep'), st.charger.departure);
+      chip('evChip', st.charger.power > 0 ? 'ok' : 'info', st.charger.power > 0 ? 'Зарядталуда ' + f1(st.charger.power) + ' кВт' : { smart: 'Ақылды режим', now: 'Дереу', off: 'Өшірулі' }[st.charger.mode]);
+      setH('evPlan', st.car.state !== 'parked' ? 'Көлік гаражда емес.' : cp.needKWh < 0.05 ? '✅ Мақсатқа жетті: ' + Math.round(soc) + ' %.' :
+        '<b>ИИ жоспары:</b> қажет ' + f1(cp.needKWh) + ' кВт·сағ (~' + Math.round(cp.needH * 60) + ' мин). ' + (cp.chargeNow ? 'Қазір зарядталуда (' + cp.why.toLowerCase() + ')' : 'Басталуы ' + U.hhmm(cp.start)) + ', аяқталуы ~' + U.hhmm(cp.finish) + '.<br>Түнгі тарифпен ' + f0(cp.costNight) + ' ₸, күндізгі тарифпен ' + f0(cp.costDay) + ' ₸ — үнем <b>' + f0(cp.saving) + ' ₸</b> (' + Math.round(cp.saving / Math.max(1, cp.costDay) * 100) + ' %). Кету уақыты ' + st.charger.departure + ' — үлгереді.');
+    },
+    alarms() {
+      const al = SG.activeAlarms(st);
+      if (changed('alList', al.map((a) => [a.id, a.acked, !!st.pending]))) setH('alList', al.length ? al.map((a) => alarmHTML(a, true)).join('') : emptyBox('Белсенді ескерту жоқ', 'Сценарийлерді басты панельден іске қосуға болады'));
+      const flt = ($('#evFilter [aria-pressed="true"]') || {}).dataset; const f = flt ? flt.flt : 'all';
+      const evs = st.events.filter((e) => f === 'all' || e.sev === f).slice(0, 120);
+      if (changed('ev', [f, st.events.length, st.events[0] && st.events[0].id])) setH('evBody', evs.map((e) => '<tr><td class="mono">' + U.hhmmss(e.ts) + '</td><td><span class="chip ' + e.sev + '">' + SG.SEV_NAME[e.sev] + '</span></td><td>' + esc(e.title) + '</td><td class="muted">' + esc(e.text) + '</td></tr>').join('') || '<tr><td colspan="4" class="muted">Жазба жоқ</td></tr>');
+    },
+    history(force) {
+      if (!force && tickN % 4 !== 0) return;
+      const rng = +(($('#rangeSeg [aria-pressed="true"]') || {}).dataset || { rng: 900 }).rng;
+      const h = rng ? st.hist.filter((x) => x.t > st.clock - rng * 1000) : st.hist;
+      const pts = (k) => h.map((x) => ({ x: x.t, y: x[k] }));
+      Charts.line($('#chT'), [{ color: cssv('--m2'), data: pts('temp') }, { color: cssv('--m3'), data: pts('out'), dash: [4, 3] }], { lines: [{ y: st.rules.find((r) => r.id === 'frost').on, label: 'аяздан қорғау', color: cssv('--warn') }] });
+      Charts.line($('#chCO'), [{ color: cssv('--m7'), data: pts('co'), fill: true }], { min: 0, lines: [{ y: 35, label: '35', color: cssv('--warn') }, { y: 100, label: '100', color: cssv('--crit') }] });
+      Charts.line($('#chH'), [{ color: cssv('--m3'), data: pts('hum'), fill: true }], { lines: [{ y: 75, label: '75 %', color: cssv('--warn') }] });
+      Charts.line($('#chP'), [{ color: cssv('--m1'), data: pts('p'), fill: true, step: true }, { color: cssv('--m4'), data: h.map((x) => ({ x: x.t, y: x.soc / 10 })), dash: [5, 3] }], { min: 0, lines: [{ y: 9, label: 'шегі 9 кВт', color: cssv('--crit') }] });
+    },
+    ai(force) {
+      if (force || tickN % 8 === 0) setH('aiIns', insightsHTML(SGAI.insights(st)));
+      if (force || tickN % 20 === 0) {
+        const pg = SGAI.predictGate(st);
+        const log = st.gateLog.slice(-200);
+        const x0 = log[0].c, x1 = st.gate.cycles + Math.min(pg.cyclesLeft, 6000);
+        Charts.line($('#chGate'), [{ color: cssv('--m1'), data: [{ x: x0, y: pg.slope * x0 + pg.intercept }, { x: x1, y: pg.slope * x1 + pg.intercept }], dash: [6, 4], width: 1.6 }],
+          { xTime: false, lines: [{ y: pg.limit, label: 'шегі ' + String(pg.limit).replace('.', ',') + ' А', color: cssv('--crit') }], points: { color: cssv('--m2'), data: log.map((p) => ({ x: p.c, y: p.i })) } });
+        setT('gateTxt', 'Нүктелер — әр циклдегі мотор тогы, сызық — сызықтық регрессия. Қызмет көрсетуге ~' + f0(pg.cyclesLeft) + ' цикл (≈' + f0(pg.days) + ' күн). R² = ' + pg.r2.toFixed(2).replace('.', ','));
+      }
+      chip('engChip', settings.engine === 'cloud' && settings.apiKey ? 'info' : 'acc', settings.engine === 'cloud' && settings.apiKey ? 'Claude API' : 'Жергілікті ИИ');
+    },
+    settings() {
+      if (tickN % 8 !== 0 && sig.set) return; sig.set = 1;
+      let bytes = 0; try { bytes = (localStorage.getItem(STORE) || '').length * 2; } catch (e) { /* бос */ }
+      setH('dbStats', '<dt>Оқиғалар</dt><dd>' + st.events.length + '</dd><dt>Тарих нүктелері</dt><dd>' + st.hist.length + '</dd><dt>Кіру журналы</dt><dd>' + st.access.length + '</dd><dt>Ережелер</dt><dd>' + st.rules.length + '</dd><dt>Ақ тізім</dt><dd>' + st.whitelist.length + '</dd><dt>Көлемі</dt><dd>' + f1(bytes / 1024) + ' КБ</dd><dt>Соңғы сақтау</dt><dd>' + (lastSave ? new Date(lastSave).toLocaleTimeString('ru-RU') : '—') + '</dd>');
+      $$('#engSeg button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.eng === settings.engine ? 'true' : 'false'));
+      setV($('#apiKey'), settings.apiKey); setV($('#apiModel'), settings.model);
+      chip('cloudChip', settings.engine === 'cloud' ? (settings.apiKey ? 'ok' : 'warn') : '', settings.engine === 'cloud' ? (settings.apiKey ? 'Қосулы' : 'Кілт керек') : 'Өшірулі');
+      sw($('#swTts'), settings.tts); sw($('#swDark'), document.documentElement.dataset.theme === 'dark');
+    },
+  };
+
+  function camSVG(sc) {
+    if (!sc) return '<rect width="640" height="360" fill="#0d151c"/><text x="320" y="185" text-anchor="middle" fill="#5d7280" font-family="monospace" font-size="16">Көлік күтілуде…</text>';
+    const own = sc.match && sc.match.kind === 'owner';
+    const body = own ? '#2f6aa0' : sc.match ? '#5f7f4f' : '#8b6a4f';
+    return '<defs><linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2833"/><stop offset="1" stop-color="#0b1117"/></linearGradient></defs>' +
+      '<rect width="640" height="360" fill="url(#road)"/><path d="M0 250 L640 250" stroke="#2a3a47"/>' +
+      '<path d="M170 300 L180 170 Q186 130 230 124 L410 124 Q454 130 460 170 L470 300 Z" fill="' + body + '"/>' +
+      '<path d="M200 168 L216 132 L424 132 L440 168 Z" fill="#9fc3db" opacity=".8"/>' +
+      '<rect x="168" y="196" width="54" height="22" rx="8" fill="#ffe9a6"/><rect x="418" y="196" width="54" height="22" rx="8" fill="#ffe9a6"/>' +
+      '<rect x="230" y="200" width="180" height="30" rx="4" fill="#1a232b" opacity=".6"/>' +
+      '<rect x="160" y="296" width="44" height="38" rx="6" fill="#111"/><rect x="436" y="296" width="44" height="38" rx="6" fill="#111"/>' +
+      '<rect x="232" y="244" width="176" height="34" rx="4" fill="#fff" stroke="#111" stroke-width="2"/><rect x="234" y="246" width="18" height="30" fill="#00a3e0"/><text x="243" y="266" text-anchor="middle" fill="#fff" font-size="9" font-family="monospace">KZ</text>' +
+      '<text x="331" y="269" text-anchor="middle" fill="#111" font-size="19" font-weight="700" font-family="monospace">' + esc(sc.plate) + '</text>' +
+      '<rect x="226" y="238" width="188" height="46" fill="none" stroke="' + (sc.match ? '#2cff9a' : '#ffb020') + '" stroke-width="2.5"/>' +
+      '<rect x="226" y="214" width="188" height="22" fill="' + (sc.match ? '#2cff9a' : '#ffb020') + '"/><text x="232" y="230" fill="#062" font-size="13" font-weight="700" font-family="monospace" style="fill:#08130e">' + esc(sc.plate) + ' · ' + Math.round(sc.conf * 100) + '%</text>' +
+      '<rect x="150" y="110" width="340" height="236" fill="none" stroke="#7fd6ff" stroke-width="1.5" stroke-dasharray="6 4"/><text x="152" y="104" fill="#7fd6ff" font-size="12" font-family="monospace">vehicle 0.98</text>';
+  }
+
+  function cssv(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+
+  let tickN = 0, lastSave = 0, lastAlarmSeen = 0;
+  function render(force) {
+    renderTop();
+    if (R[view]) R[view](force);
+    // жаңа ескерту → тост
+    const top = st.alarms[0];
+    if (top && top.id > lastAlarmSeen) {
+      st.alarms.filter((a) => a.id > lastAlarmSeen && a.active).reverse().forEach((a) => toast((a.sev === 'crit' ? '🚨 ' : '⚠️ ') + a.title, a.sev));
+      lastAlarmSeen = top.id;
+    }
+  }
+
+  function toast(text, cls) {
+    const t = document.createElement('div'); t.className = 'toast ' + (cls || ''); t.textContent = text;
+    $('#toasts').appendChild(t);
+    setTimeout(() => t.remove(), 4200);
+    while ($('#toasts').children.length > 3) $('#toasts').firstChild.remove();
+  }
+
+  /* ---------- Басқару ---------- */
+  function cmd(c, a) {
+    const r = SG.command(st, c, a, 'user');
+    if (!r.ok) toast('⛔ ' + r.msg, 'warn');
+    sig = {}; render(true); save();
+    return r;
+  }
+  function askPin() {
+    const pin = prompt('Күзетті өшіру үшін PIN-код (демо: 1234):');
+    if (pin != null) cmd('disarm', pin.trim());
+  }
+  function act(a, el) {
+    const arg = el.dataset.arg;
+    switch (a) {
+      case 'pause': cmd(st.paused ? 'resume' : 'pause'); break;
+      case 'theme': settings.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; params.delete('theme'); saveSettings(); applyTheme(); sig = {}; render(true); break;
+      case 'drawer': { const d = $('#drawer'); d.hidden = !d.hidden; if (!d.hidden) { renderChat(); setTimeout(() => $('#drawer input').focus(), 30); } break; }
+      case 'q-gate': cmd(st.gate.pos > 0.5 && st.gate.target > 0 ? 'gate_close' : 'gate_open'); break;
+      case 'q-light': cmd(st.light.on ? 'light_off' : 'light_on'); break;
+      case 'q-fan': cmd(st.fan.speed > 0 ? 'fan_off' : 'fan_on'); break;
+      case 'q-heater': cmd(st.heater.user ? 'heater_off' : 'heater_on'); break;
+      case 'q-charge': cmd(st.charger.power > 0 ? 'charge_off' : 'charge_now'); break;
+      case 'q-arm': if (st.armed) askPin(); else cmd('arm'); break;
+      case 'disarm-prompt': askPin(); break;
+      case 'sw-light': cmd(st.light.user ? 'light_off' : 'light_on'); break;
+      case 'sw-heat': cmd(st.heater.user ? 'heater_off' : 'heater_on'); break;
+      case 'sp-': cmd('heater_set', st.heater.setpoint - 1); break;
+      case 'sp+': cmd('heater_set', st.heater.setpoint + 1); break;
+      case 'valve': cmd(st.valve.open ? 'valve_close' : 'valve_open'); break;
+      case 'fault': {
+        if (arg === 'gateWear') st.faults.gateWear = st.faults.gateWear ? 0 : 0.35; else st.faults[arg] = !st.faults[arg];
+        sig = {}; render(true); break;
+      }
+      case 'setsens': {
+        const v = parseFloat(String($('#si-' + arg).value).replace(',', '.'));
+        if (!isFinite(v)) { toast('Сан енгізіңіз', 'warn'); break; }
+        st.s[arg] = arg === 'hum' ? U.clamp(v, 0, 100) : Math.max(arg === 'temp' ? -50 : 0, v);
+        toast('Датчик мәні орнатылды: ' + f1(st.s[arg])); $('#si-' + arg).value = ''; sig = {}; render(true); break;
+      }
+      case 'setout': { const v = parseFloat($('#outT').value); if (isFinite(v)) { st.out.temp = U.clamp(v, -45, 40); toast('Сыртқы температура: ' + v + ' °C'); } break; }
+      case 'rule-toggle': {
+        const r = st.rules.find((x) => x.id === el.closest('tr').dataset.rule);
+        r.enabled = !r.enabled; toast((r.enabled ? 'Ереже қосылды: ' : 'Ереже өшірілді: ') + r.name); render(true); save(); break;
+      }
+      case 'wl-add': { const r = cmd('whitelist_add', { plate: $('#wlPlate').value, owner: $('#wlOwner').value || 'Жаңа көлік' }); if (r.ok) { $('#wlPlate').value = ''; $('#wlOwner').value = ''; toast('✅ ' + r.msg); } break; }
+      case 'wl-del': cmd('whitelist_remove', arg); break;
+      case 'g-add': { const r = cmd('guest_add', { plate: $('#gPlate').value, hours: +$('#gHours').value }); if (r.ok) { $('#gPlate').value = ''; toast('✅ ' + r.msg); } break; }
+      case 'exp-json': download('smart-garage-' + stamp() + '.json', JSON.stringify(JSON.parse(SG.serialize(st)), null, 2), 'application/json'); break;
+      case 'imp-json': $('#importFile').click(); break;
+      case 'exp-csv': download('smart-garage-history-' + stamp() + '.csv', '﻿' + SG.historyCSV(st), 'text/csv'); break;
+      case 'exp-events': download('smart-garage-events-' + stamp() + '.csv', '﻿' + ['уақыт;деңгей;оқиға;толығырақ'].concat(st.events.map((e) => [new Date(e.ts).toISOString(), e.sev, e.title, e.text].map((x) => '"' + String(x).replace(/"/g, '""') + '"').join(';'))).join('\n'), 'text/csv'); break;
+      case 'reset-all': if (confirm('Барлық деректерді өшіріп, жүйені бастапқы күйге келтіру керек пе?')) { try { localStorage.removeItem(STORE); localStorage.removeItem(CHAT); } catch (e) { /* жад жабық */ } location.reload(); } break;
+      case 'pin': { const v = $('#pinNew').value.trim(); if (/^\d{4}$/.test(v)) { st.pin = v; $('#pinNew').value = ''; toast('PIN өзгертілді'); save(); } else toast('PIN — 4 сан', 'warn'); break; }
+      case 'tts': settings.tts = !settings.tts; saveSettings(); sig = {}; render(true); break;
+      case 'report': view !== 'ai' && show('ai'); sendChat('Күндізгі есеп', 'main'); break;
+      case 'chat-clear': chat = [chat[0]]; renderChat(); saveChat(); break;
+      case 'mic': startMic(el); break;
+      default: break;
+    }
+  }
+  const stamp = () => U.hhmm(st.clock).replace(':', '') + '-' + new Date(st.clock).toISOString().slice(0, 10);
+  function download(name, text, type) {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+
+  /* ---------- Чат ---------- */
+  function renderChat() {
+    ['main', 'drawer'].forEach((w) => {
+      const box = document.getElementById('msgs-' + w); if (!box) return;
+      box.innerHTML = chat.map((m) => '<div class="msg ' + (m.role === 'me' ? 'me' : 'ai') + (m.typing ? ' typing' : '') + '">' + esc(m.text) +
+        (m.acts && m.acts.length ? '<div class="acts">' + m.acts.map((x) => '<span class="chip ' + (x.ok ? 'ok' : 'crit') + '">' + esc(x.cmd) + '</span>').join('') + '</div>' : '') +
+        '<span class="meta">' + U.hhmm(m.ts) + (m.engine ? ' · ' + m.engine : '') + '</span></div>').join('');
+      box.scrollTop = box.scrollHeight;
+    });
+  }
+  function saveChat() { try { localStorage.setItem(CHAT, JSON.stringify(chat.filter((m) => !m.typing).slice(-60))); } catch (e) { /* бос */ } }
+  let busy = false;
+  async function sendChat(text, where) {
+    text = String(text || '').trim(); if (!text || busy) return;
+    chat.push({ role: 'me', text, ts: st.clock });
+    const useCloud = settings.engine === 'cloud' && settings.apiKey;
+    let res;
+    if (useCloud) {
+      busy = true;
+      const typing = { role: 'ai', text: 'Ойланып жатырмын…', ts: st.clock, typing: true }; chat.push(typing); renderChat();
+      try {
+        const hist = chat.filter((m) => !m.typing && m !== chat[chat.length - 2]).slice(-8).map((m) => ({ role: m.role === 'me' ? 'user' : 'assistant', content: m.text }));
+        while (hist.length && hist[0].role !== 'user') hist.shift();
+        res = await SGAI.cloudReply(st, hist, text, { apiKey: settings.apiKey, model: settings.model });
+        res.engine = 'Claude';
+        if (res.refused) { const loc = SGAI.reply(st, text, chatCtx); res = { text: loc.text, actions: loc.actions, engine: 'жергілікті' }; }
+      } catch (e) {
+        const loc = SGAI.reply(st, text, chatCtx); chatCtx = loc.ctx;
+        res = { text: loc.text + '\n(Бұлттық ИИ қолжетімсіз: ' + e.message + ' — жергілікті ИИ жауап берді)', actions: loc.actions, engine: 'жергілікті' };
+      }
+      chat.splice(chat.indexOf(typing), 1);
+      busy = false;
+    } else {
+      const r = SGAI.reply(st, text, chatCtx); chatCtx = r.ctx; res = { text: r.text, actions: r.actions, engine: 'жергілікті' };
+    }
+    chat.push({ role: 'ai', text: res.text, ts: st.clock, acts: (res.actions || []).filter((x) => x.cmd), engine: res.engine });
+    renderChat(); saveChat(); sig = {}; render(true); save();
+    if (settings.tts && 'speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(res.text.replace(/[•✅⛔🔋🔧💡📋🔐🏠🚗🤖]/gu, '')); u.lang = 'kk-KZ'; speechSynthesis.cancel(); speechSynthesis.speak(u); }
+  }
+  let rec = null;
+  function startMic(btn) {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { toast('Бұл браузер дауысты тануды қолдамайды (Chrome-да жұмыс істейді)', 'warn'); return; }
+    if (rec) { rec.stop(); return; }
+    rec = new SR(); rec.lang = 'kk-KZ'; rec.interimResults = false;
+    btn.setAttribute('aria-pressed', 'true');
+    const form = btn.closest('form');
+    rec.onresult = (e) => { const t = e.results[0][0].transcript; form.q.value = t; sendChat(t, form.dataset.chat); form.q.value = ''; };
+    rec.onerror = (e) => toast('Дауыс: ' + e.error, 'warn');
+    rec.onend = () => { btn.setAttribute('aria-pressed', 'false'); rec = null; };
+    rec.start();
+  }
+
+  /* ---------- Оқиғалар ---------- */
+  function bind() {
+    document.addEventListener('click', (e) => {
+      const nav = e.target.closest('[data-nav]'); if (nav) { e.preventDefault(); show(nav.dataset.nav); return; }
+      const c = e.target.closest('[data-cmd]'); if (c) { cmd(c.dataset.cmd, c.dataset.arg); return; }
+      const scn = e.target.closest('[data-scn]'); if (scn) { SG.runScenario(st, scn.dataset.scn); toast('▶ ' + SG.SCENARIOS[scn.dataset.scn].name); sig = {}; render(true); return; }
+      const q = e.target.closest('[data-q]'); if (q) { sendChat(q.dataset.q, q.closest('.chat') && q.closest('#drawer') ? 'drawer' : 'main'); return; }
+      const fl = e.target.closest('[data-flt]'); if (fl) { $$('#evFilter button').forEach((b) => b.setAttribute('aria-pressed', b === fl ? 'true' : 'false')); sig.ev = null; render(true); return; }
+      const rg = e.target.closest('[data-rng]'); if (rg) { $$('#rangeSeg button').forEach((b) => b.setAttribute('aria-pressed', b === rg ? 'true' : 'false')); render(true); return; }
+      const en = e.target.closest('[data-eng]'); if (en) { settings.engine = en.dataset.eng; saveSettings(); sig = {}; render(true); return; }
+      const a = e.target.closest('[data-act]'); if (a) { act(a.dataset.act, a); }
+    });
+    document.addEventListener('submit', (e) => {
+      const f = e.target.closest('form[data-chat]'); if (!f) return;
+      e.preventDefault(); const t = f.q.value; f.q.value = ''; sendChat(t, f.dataset.chat);
+    });
+    document.addEventListener('change', (e) => {
+      const t = e.target;
+      if (t.id === 'speedSel') cmd('set_speed', t.value);
+      else if (t.id === 'fanRange') cmd('fan_set', t.value);
+      else if (t.id === 'evTgt') cmd('charge_target', t.value);
+      else if (t.id === 'evDep') cmd('charge_departure', t.value);
+      else if (t.dataset.rf) {
+        const r = st.rules.find((x) => x.id === t.closest('tr').dataset.rule);
+        const v = parseFloat(String(t.value).replace(',', '.'));
+        if (isFinite(v)) { r[t.dataset.rf] = v; toast('Шек өзгертілді: ' + r.name + ' = ' + v + ' ' + r.unit); save(); }
+      } else if (t.id === 'apiKey') { settings.apiKey = t.value.trim(); saveSettings(); sig = {}; render(true); }
+      else if (t.id === 'apiModel') { settings.model = t.value.trim() || 'claude-opus-5-5'; saveSettings(); }
+      else if (t.id === 'importFile' && t.files[0]) {
+        t.files[0].text().then((txt) => { if (SG.restore(st, txt)) { toast('✅ Деректер импортталды'); buildViews(); show(view); save(); } else toast('Файл дұрыс емес', 'warn'); t.value = ''; });
+      }
+    });
+    $('#fanRange') && $('#fanRange').addEventListener('input', (e) => setT('fanRangeV', e.target.value + ' %'));
+    $('#evTgt') && $('#evTgt').addEventListener('input', (e) => setT('evTgtV', e.target.value + ' %'));
+    window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (VIEWS.find((v) => v.id === id) && id !== view) show(id); });
+    window.addEventListener('resize', () => render(true));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#drawer').hidden = true; });
+  }
+
+  function save() {
+    try { localStorage.setItem(STORE, SG.serialize(st)); lastSave = Date.now(); } catch (e) { /* толы */ }
+  }
+
+  /* ---------- Іске қосу ---------- */
+  applyTheme(); buildNav(); buildViews(); bind(); show(view);
+  lastAlarmSeen = st.alarms[0] ? st.alarms[0].id : 0;
+  let last = performance.now();
+  setInterval(() => {
+    const now = performance.now(); const dt = Math.min(1, (now - last) / 1000); last = now;
+    SG.step(st, dt * st.speed);
+    tickN++;
+    render(false);
+    if (tickN % 40 === 0) save();
+  }, 250);
+  window.addEventListener('beforeunload', save);
+  window.__SG = { st, cmd, show, sendChat, settings };
+})();
+
+</script>
+</body>
+</html>

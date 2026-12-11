@@ -1,0 +1,11 @@
+{
+  "name": "smart-garage",
+  "version": "1.0.0",
+  "description": "Smart Garage — Ақылды гаражды басқару жүйесі (ИИ көмекшісі бар веб-жүйе)",
+  "private": true,
+  "scripts": {
+    "build": "node build.js",
+    "test": "node --test tests/unit.test.js && node --test tests/ui.test.js",
+    "test:unit": "node --test tests/unit.test.js"
+  }
+}

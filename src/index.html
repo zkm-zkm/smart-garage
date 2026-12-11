@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Smart Garage — Ақылды гаражды басқару жүйесі</title>
+<meta name="description" content="Smart Garage: ақылды гаражды басқару жүйесі — датчиктер, автоматтандыру ережелері, нөмір тану, ақылды зарядтау және ИИ көмекші.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230b8a80'/%3E%3Cpath d='M5 19V10l7-5 7 5v9M8 19v-6h8v6M8 16h8' stroke='white' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="nav" aria-label="Негізгі мәзір">
+    <a class="brand" href="#dash" data-nav="dash">
+      <span class="logo"><svg viewBox="0 0 24 24"><path d="M3 21V9l9-6 9 6v12"/><path d="M7 21v-8h10v8M7 16h10M7 19h10"/></svg></span>
+      <span><b>Smart Garage</b><small>Ақылды гараж</small></span>
+    </a>
+    <div class="nav-items" id="navItems"></div>
+    <div class="nav-foot" id="navFoot"></div>
+  </nav>
+  <main class="main">
+    <header class="top">
+      <div class="top-title"><h1 id="vTitle">Басты панель</h1><p id="vSub">Ақылды гаражды басқару жүйесі</p></div>
+      <div class="tools">
+        <div class="clock"><small>Жүйе уақыты</small><b id="clock" class="num">--:--:--</b></div>
+        <button class="btn icon" id="pauseBtn" data-act="pause" title="Үзіліс / жалғастыру" aria-label="Үзіліс"></button>
+        <select class="btn" id="speedSel" aria-label="Уақыт жылдамдығы" title="Уақытты жеделдету">
+          <option value="1">×1</option><option value="5">×5</option><option value="20">×20</option><option value="60">×60</option>
+        </select>
+        <div class="seg mode" id="modeSeg" role="group" aria-label="Режим">
+          <button data-cmd="mode" data-arg="auto">Авто</button>
+          <button data-cmd="mode" data-arg="manual">Қолмен</button>
+          <button data-cmd="mode" data-arg="eco">Үнемдеу</button>
+          <button data-cmd="mode" data-arg="away">Кетіп қалдым</button>
+        </div>
+        <button class="btn icon bell" data-nav="alarms" title="Ескертулер" aria-label="Ескертулер" id="bellBtn"></button>
+        <button class="btn icon" data-act="theme" title="Тақырып" aria-label="Тақырыпты ауыстыру" id="themeBtn"></button>
+      </div>
+    </header>
+    <div id="views"></div>
+  </main>
+</div>
+<button class="fab" id="fab" data-act="drawer" aria-label="ИИ көмекшіні ашу"></button>
+<section class="drawer" id="drawer" hidden aria-label="ИИ көмекші"></section>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<input type="file" id="importFile" accept="application/json" hidden>
+<script src="core.js"></script>
+<script src="ai.js"></script>
+<script src="charts.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
